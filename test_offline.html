@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تجربة بدون نت</title>
+<style>body{font:20px -apple-system,sans-serif;padding:14px;max-width:560px;margin:auto}button{display:block;width:100%;font-size:22px;padding:16px;margin:10px 0;border-radius:12px;border:1px solid #888;background:#f4f4f4}#log{white-space:pre-wrap;font-size:17px;background:#fafafa;border:1px solid #ccc;padding:10px;border-radius:10px;min-height:120px}</style></head><body>
+<h3>تجربة الاستماع بدون نت (سورة الإخلاص، العفاسي)</h3>
+<p id="net"></p>
+<button id="b1">١) حمّل السورة (٤ آيات)</button>
+<button id="b2">٢) شغّل من الجوال المحفوظ</button>
+<button id="b3">٣) تجربة الأمر الصوتي (قل: الملك)</button>
+<button id="b4">٤) احذف التحميل</button>
+<div id="log"></div>
+<script>
+const FOLDER='Alafasy_128kbps', S=112, N=4, DB='offtest', ST='ayat';
+const log=m=>{ const l=document.getElementById('log'); l.textContent+=m+'\n'; };
+const netUpd=()=>{ document.getElementById('net').textContent='حالة النت: '+(navigator.onLine?'متصل':'غير متصل'); };
+addEventListener('online',netUpd); addEventListener('offline',netUpd); netUpd();
+function db(){ return new Promise((res,rej)=>{ const r=indexedDB.open(DB,1); r.onupgradeneeded=()=>r.result.createObjectStore(ST); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function put(k,v){ const d=await db(); return new Promise((res,rej)=>{ const t=d.transaction(ST,'readwrite'); t.objectStore(ST).put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+async function get(k){ const d=await db(); return new Promise((res,rej)=>{ const r=d.transaction(ST).objectStore(ST).get(k); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function clr(){ const d=await db(); return new Promise((res)=>{ const t=d.transaction(ST,'readwrite'); t.objectStore(ST).clear(); t.oncomplete=res; }); }
+const key=a=>String(S).padStart(3,'0')+String(a).padStart(3,'0');
+document.getElementById('b1').onclick=async()=>{
+  try{
+    if(navigator.storage&&navigator.storage.persist){ const p=await navigator.storage.persist(); log('طلب التخزين الدائم: '+(p?'مقبول':'مرفوض')); }
+    for(let a=1;a<=N;a++){ const r=await fetch('https://everyayah.com/data/'+FOLDER+'/'+key(a)+'.mp3'); if(!r.ok) throw new Error('HTTP '+r.status); const b=await r.blob(); await put(key(a),b); log('نزلت الآية '+a+' ('+Math.round(b.size/1024)+' كيلو)'); }
+    if(navigator.storage&&navigator.storage.estimate){ const e=await navigator.storage.estimate(); log('الحصة: '+Math.round(e.quota/1048576)+' ميجا، المستخدم: '+Math.round(e.usage/1048576)+' ميجا'); }
+    log('تم التحميل ✅');
+  }catch(e){ log('فشل التحميل: '+e.message); }
+};
+document.getElementById('b2').onclick=async()=>{
+  try{
+    for(let a=1;a<=N;a++){ const b=await get(key(a)); if(!b){ log('الآية '+a+' غير محفوظة'); return; }
+      const u=URL.createObjectURL(b); const au=new Audio(u); await new Promise((res,rej)=>{ au.onended=res; au.onerror=()=>rej(new Error('تعذر تشغيل الآية '+a)); au.play().catch(rej); }); URL.revokeObjectURL(u); log('انتهت الآية '+a); }
+    log('تم التشغيل من الجوال ✅');
+  }catch(e){ log('فشل التشغيل: '+e.message); }
+};
+document.getElementById('b3').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){ log('التعرف على الصوت غير موجود'); return; }
+  const r=new SR(); r.lang='ar-SA'; r.onresult=e=>log('سمعت: '+e.results[0][0].transcript); r.onerror=e=>log('خطأ التعرف: '+e.error); r.onend=()=>log('انتهى الاستماع'); try{ r.start(); log('تكلم الحين… (النت: '+(navigator.onLine?'متصل':'غير متصل')+')'); }catch(e){ log('فشل البدء: '+e.message); }
+};
+document.getElementById('b4').onclick=async()=>{ await clr(); log('انحذف التحميل'); };
+</script></body></html>
