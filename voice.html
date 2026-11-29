@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.11';
+const VER='1.14';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -473,7 +473,7 @@ function parse(t){
   { const sp=speedCmd(q,W); if(sp) return sp; }
   if(!hasS && short && has('اوقف','وقف','ايقاف','توقف','قف','اسكت','سكت','خلاص','كفايه','كفي','بس','ستوب','اوقفه','اوقفها','وقفه','وقفها','اقفل','اقفلها','اقفله')) return {c:'stop'};
   if(W.length<=4 && /(^| )(الازرار|ازرار|الازار|الاوامر|اوامر)( |$)/.test(q) && W.every(w=>/^(الازرار|ازرار|الازار|الاوامر|اوامر|اظهر|اظهار|اعرض|عرض|اخفاء|اخفا|اخف|اخفي|اخفيها|اظهرها|فعل|شغل|الغ|بدون|اغلق|اقفل|عطل|وقف|ايقاف|لي|و|ال)$/.test(w))){ const off=/(اخف|اخفاء|اخفي|بدون|الغ|اغلق|اقفل|عطل|وقف)/.test(q), on=/(اظهر|اعرض|اظهار|عرض|فعل|شغل)/.test(q); return {c:'btns',on:off?false:(on?true:null)}; }
-  if(/(^| )(غير|غيري|اغير|بدل|بدلي|ابدل|تغيير|تبديل|اختار|اختر|غيره|بدله)( | ال)?(القاري|قاري|الشيخ)( |$)|^(القاري|قاري|شيخ) (تاني|ثاني|اخر|ثانيه|تانيه|جديد|مختلف|غيره)$|^(قاري|شيخ) (تاني|ثاني|اخر|غير|مختلف)/.test(q)) return {c:'chgRec'};
+  if(/(^| )(غير|غيري|اغير|بدل|بدلي|ابدل|تغيير|تبديل|اختار|اختر|غيره|بدله)( | ال)?(القاري|قاري|الشيخ)( |$)|^(القاري|قاري|شيخ) (تاني|ثاني|اخر|ثانيه|تانيه|جديد|مختلف|غيره)$|^(قاري|شيخ) (تاني|ثاني|اخر|غير|مختلف)/.test(q) && !findRec(q)) return {c:'chgRec'};
   { const CV=/^(غير|غيري|اغير|اغيري|بدل|بدلي|ابدل|تغيير|تبديل|اختار|اختر|غيره|غيرها|بدله|بدلها|ارد|اريد)$/; const isSur=w=>{ w=w.replace(/^ال/,''); return /^(سوره|سور|صوره|صور|سورا|سوري|سورت|سورتي|سوره|سرع)$/.test(w)||(w.length>=3&&lev(w,'سوره')<=1); };
     if(W.length<=5 && W.some(w=>CV.test(w)) && W.some(isSur)){ const rest=W.filter(w=>!CV.test(w)&&!isSur(w)&&!/^(ال|لي|الي|ل|ان|اني|انا)$/.test(w)).join(' '); if(!rest || !findSurah(rest)) return {c:'chgSur'}; } }
   if(/^(سوره|السوره) (تانيه|ثانيه|اخري|اخره|ثاني|تاني|غيرها|مختلفه)$/.test(q)) return {c:'chgSur'};
@@ -555,12 +555,14 @@ function splitCmds(t){
     else right=w.slice(i).join(' '); // بدون «و»: يُقبل فقط إذا كان الأمر الأول من أوامر الإعدادات
     const left=w.slice(0,i).join(' '); if(!right) continue;
     if(!(/^(و|ثم|بعدين|وبعدين|بعدها)$/.test(w[i])||/^و./.test(w[i])) && !((SETC.indexOf(parse(left).c)>=0||SETC.indexOf(parse(right).c)>=0) && ['unknown','none','next','prev','play','again'].indexOf(parse(w.join(' ')).c)>=0)) continue;
-    if(!bad(parse(left).c) && !bad(parse(right).c)) return [left].concat(splitCmds(right));
+    if(!bad(parse(left).c)){ if(!bad(parse(right).c)) return [left].concat(splitCmds(right)); const rs=splitCmds(right); if(rs.length>1 && rs.every(x=>!bad(parse(x).c))) return [left].concat(rs); }
   }
   return [t];
 }
+function mergeRS(ps){ ps=ps.slice(); const ri=ps.findIndex(x=>parse(x).c==='rec'), si=ps.findIndex(x=>{ const y=parse(x); return y.c==='surah'&&!y.k; });
+  if(ri>=0&&si>=0&&ri!==si){ const k=parse(ps[ri]).k, kw=(KEY[k]||[])[0]; if(kw){ ps[si]=ps[si]+' بصوت '+kw; ps.splice(ri,1); } } return ps; }
 async function handleMulti(t){
-  const parts=splitCmds(t); if(parts.length<2) return handle(t,false);
+  const parts=mergeRS(splitCmds(t)); if(parts.length<2) return handle(parts[0]||t,false);
   parts.sort((x,y)=>(SETC.indexOf(parse(y).c)>=0?1:0)-(SETC.indexOf(parse(x).c)>=0?1:0));
   let out='';
   $('bigT').textContent='جاري التنفيذ';
