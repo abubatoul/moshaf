@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.34';
+const VER='1.38';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -208,16 +208,20 @@ function recolor(g,W,H,P){ const d=g.getImageData(0,0,W,H), a=d.data; const th=P
     a[i]=R*255; a[i+1]=G*255; a[i+2]=B*255; }
   g.putImageData(d,0,0); }
 async function makeCard(sn,an,palName){
-  await loadQ(); const WHOLE=(an<0); let T; if(WHOLE){ T=[]; const hn0=d=>String(d).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); for(let k=1;k<=COUNTS[sn-1];k++){ const a=QT[sn]&&QT[sn][k]; if(!a) return null; a.forEach(x=>T.push(x)); T.push({t:'\u06DD'}); } } else T=QT[sn]&&QT[sn][an]; if(!T) return null;
+  await loadQ(); const WHOLE=(an<0); let T; if(WHOLE){ T=[]; const hn0=d=>String(d).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]); for(let k=1;k<=COUNTS[sn-1];k++){ const a=QT[sn]&&QT[sn][k]; if(!a) return null; a.forEach(x=>T.push(x)); T.push({t:'',n:k}); } } else T=QT[sn]&&QT[sn][an]; if(!T) return null;
   const P=PALS[palName||CARDPAL]||PALS.teal; const im=await loadFrame(); if(!im) return null;
-  const txt=T.map(x=>x.t).join(' ').replace(/۟/g,'۠').replace(/ـَٔا/g,'أٓ');
+  const fixT=w=>w.replace(/۟/g,'۠').replace(/ـَٔا/g,'أٓ');
+  const toks=WHOLE?T.map(x=>x.n?{n:x.n}:{w:fixT(x.t)}):null;
+  const txt=WHOLE?'':T.map(x=>x.t).join(' ').replace(/۟/g,'۠').replace(/ـَٔا/g,'أٓ');
   const W=im.naturalWidth, TH=im.naturalHeight, R0=750, PER=72;
   try{ await document.fonts.load('60px Farah'); }catch(e){}
   await loadQF();
   const FONT='QFont,"Geeza Pro","Damascus","Noto Naskh Arabic",serif';
   const m0=document.createElement('canvas').getContext('2d'); m0.direction='rtl';
   const bx=100, bw=W-2*bx; let fs=68, lines, lh, need;
-  for(;fs>=34;fs-=3){ m0.font=fs+'px '+FONT; const ws=txt.split(' '); lines=[]; let l=''; for(const w of ws){ const t=l?l+' '+w:w; if(m0.measureText(t).width>bw&&l){ lines.push(l); l=w; } else l=t; } if(l) lines.push(l); lh=fs*1.9; need=230+(lines.length+1)*lh+230; if(need<=2000) break; }
+  for(;fs>=34;fs-=3){ m0.font=fs+'px '+FONT;
+    if(WHOLE){ const mr0=fs*0.5, sp0=m0.measureText(' ').width, wd0=t=>t.n?2*mr0+6:m0.measureText(t.w).width; lines=[]; let l=[],lw=0; for(const t of toks){ const w=wd0(t); if(l.length&&!t.n&&lw+sp0+w>bw){ lines.push(l); l=[t]; lw=w; } else { lw+=(l.length?sp0:0)+w; l.push(t); } } if(l.length) lines.push(l); lh=fs*1.9; need=230+lines.length*lh+230; if(need<=2000) break; continue; }
+    const ws=txt.split(' '); lines=[]; let l=''; for(const w of ws){ const t=l?l+' '+w:w; if(m0.measureText(t).width>bw&&l){ lines.push(l); l=w; } else l=t; } if(l) lines.push(l); lh=fs*1.9; need=230+(lines.length+1)*lh+230; if(need<=2000) break; }
   if(WHOLE && need>2000) return 'long';
   let m=Math.ceil((Math.max(need,820)-1024)/PER); m=Math.max(-3,Math.min(m,30));
   const topH=R0+PER, botH=TH-(R0+5*PER), H=topH+m*PER+botH;
@@ -230,7 +234,11 @@ async function makeCard(sn,an,palName){
   g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
   g.fillStyle=P.m; g.font='64px QFont, "Geeza Pro", serif'; g.fillText('سورة '+NAMES[sn-1],W/2,122);
   const top=220, bot=H-170, bh=bot-top, y0=top+bh/2-(lines.length+(WHOLE?0:1))*lh/2; g.fillStyle='#14110f'; g.font=fs+'px '+FONT;
-  lines.forEach((l,i)=>g.fillText(l,W/2,y0+i*lh+lh/2));
+  if(WHOLE){ const mr0=fs*0.5, sp0=m0.measureText(' ').width, wd0=t=>t.n?2*mr0+6:m0.measureText(t.w).width; m0.font=fs+'px '+FONT;
+    lines.forEach((l,i)=>{ const yy=y0+i*lh+lh/2; let tot=0; l.forEach((t,j)=>{ tot+=wd0(t)+(j?sp0:0); }); let x=W/2+tot/2;
+      l.forEach(t=>{ const w=wd0(t); if(t.n){ const cx=x-w/2; g.beginPath(); g.arc(cx,yy,mr0,0,7); g.fillStyle='#fdf9ee'; g.fill(); g.lineWidth=3; g.strokeStyle=P.m; g.stroke(); g.beginPath(); g.arc(cx,yy,mr0-6,0,7); g.lineWidth=1.5; g.strokeStyle='#c9a15a'; g.stroke(); const ds=hn(t.n); g.fillStyle=P.m; g.font=(mr0*(ds.length>1?0.82:1.0))+'px Farah, "Geeza Pro", serif'; g.textAlign='center'; g.fillText(ds,cx,yy+3); g.font=fs+'px '+FONT; g.fillStyle='#14110f'; }
+        else { g.textAlign='right'; g.fillText(t.w,x,yy); g.textAlign='center'; } x-=w+sp0; }); });
+  } else lines.forEach((l,i)=>g.fillText(l,W/2,y0+i*lh+lh/2));
   const my=y0+lines.length*lh+lh/2, mr=Math.min(46,fs*0.75); if(!WHOLE){ g.beginPath(); g.arc(W/2,my,mr,0,7); g.fillStyle='#fdf9ee'; g.fill(); g.lineWidth=4; g.strokeStyle=P.m; g.stroke(); g.beginPath(); g.arc(W/2,my,mr-8,0,7); g.lineWidth=2; g.strokeStyle='#c9a15a'; g.stroke(); g.fillStyle=P.m; g.font=(mr*0.9)+'px Farah, "Geeza Pro", serif'; g.fillText(hn(an),W/2,my+3); }
   g.fillStyle=P.m; g.font='50px QFont, "Geeza Pro", serif'; g.fillText('قرآنك الصوتي',W/2,H-128);
   g.font='28px system-ui, sans-serif'; g.fillStyle='#6b6350'; g.direction='ltr'; g.fillText('qurank.app/voice.html',W/2,H-82);
@@ -548,9 +556,10 @@ function parse(t){
       if(W.length<=8 && new RegExp(LW).test(q) && /^(?:ابي|ابغي|ابغا|اريد)?\s*(?:اعرف|اعرفه|اعرفها|اسمع|اسمعني)?\s*(وش|شنو|ايش|ايه|ماذا|ما|شو|اي|كم|اذكر|اذكري|اعرض|اعرضي|اقرا|اقري|قول|قل|قولي|اسمعني|عدد|هات|وريني|عطني|اعطني|اخبرني|خبرني|السور|سور|الي|اللي|ال)(?:\s|$)/.test(q) && !/(احذف|امسح|الغ|شيل|ازل)/.test(q)) return {c:'dllist'}; }
   }
   if(W.length<=4 && /(كم|وش|ايش|شنو|شو)\s*(ال)?(وقت|مده|زمن|مضي|مضى|باقي)/.test(q)) return {c:'time'};
-  if(/بطاق/.test(q) && /لون/.test(q) && !/(شارك|ارسل|ابعث)/.test(q)){ return {c:'cardcol',k:colorOf(q)}; }
-  if(/(^| )(شارك|شاركني|شاركها|شاركه|ارسل|ارسلها|ابعث|ابعثها|مشاركه|بطاقه)( |$)/.test(q) && /(بطاقه|شارك|مشاركه)/.test(q) && /(^| )(ل|ال)?سوره( |$)/.test(q) && !/ايه|حمل|نزل/.test(q)){ const sm=q.match(/(?:^| )ل?(?:ال)?سوره (.+)$/); if(sm){ const ws=sm[1].split(' ').filter(w=>w&&!/^(بلون|لون|بطاقه|ب|ال)$/.test(w)); for(let k=Math.min(3,ws.length);k>=1;k--){ const sn=findSurah(ws.slice(0,k).join(' ')); if(sn) return {c:'share',s:sn,n:-1,col:colorOf(q)}; } } }
-  if(/(^| )(شارك|شاركني|شاركها|شاركه|ارسل|ارسلها|ابعث|ابعثها|مشاركه|بطاقه)( |$)/.test(q) && /(ايه|بطاقه|شارك|مشاركه)/.test(q) && !/سوره|حمل|نزل/.test(q)){ const na=namedAyah(q); return {c:'share',s:na?na[0]:0,n:na?na[1]:0,col:colorOf(q)}; }
+  if(/(^| )(شارك|شاركني|شاركها|شاركه|ارسل|ارسلها|ابعث|ابعثها|مشاركه|بطاقه|كبطاقه|ببطاقه|سوي|سويلي|سويها|سويه|اعمل|اعملي|اعملها|اعمله|جهز|جهزي|جهزها|صمم|اصنع|اطلع|طلع|طلعلي|ابي|ابغي|اريد|عطني|اعطني|هات)( |$)/.test(q) && (/بطاق/.test(q) || (/(^| )(ل|ال)?(سوره|صوره|سورت)( |$)/.test(q) && /(شارك|مشاركه)/.test(q))) && !/ايه|حمل|نزل|لون البطاق/.test(q)){ const ws=q.split(' ').filter(w=>w&&!/^(شارك|شاركني|شاركها|شاركه|ارسل|ارسلها|ابعث|ابعثها|مشاركه|بطاقه|كبطاقه|ببطاقه|سوي|سويلي|سويها|سويه|اعمل|اعملي|اعملها|اعمله|جهز|جهزي|جهزها|صمم|اصنع|اطلع|طلع|طلعلي|ابي|ابغي|اريد|عطني|اعطني|هات|لي|لى|الي|بطاقه|صوره|سوره|سورت|سور|لسوره|لصوره|ل|ب|ال|من|و|يا|لو|سمحت|كذا|هذي|هذه|هاي|اللي|اللى|صورت|كصوره)$/.test(w)&&!/بطاق/.test(w)&&!colorOf(w)&&!/^(بلون|لون)$/.test(w)); for(let a=0;a<ws.length;a++){ for(let k=Math.min(3,ws.length-a);k>=1;k--){ const sn=findSurah(ws.slice(a,a+k).join(' ')); if(sn) return {c:'share',s:sn,n:-1,col:colorOf(q)}; } } }
+  if(/بطاق/.test(q) && /لون/.test(q) && !/(شارك|ارسل|ابعث|سوي|اعمل|جهز|سوره|ايه)/.test(q)){ return {c:'cardcol',k:colorOf(q)}; }
+  
+  if(/(^| )(شارك|شاركني|شاركها|شاركه|ارسل|ارسلها|ابعث|ابعثها|مشاركه|بطاقه|كبطاقه|ببطاقه|سوي|سويلي|سويها|سويه|اعمل|اعملي|اعملها|اعمله|جهز|جهزي|جهزها|صمم|اصنع|اطلع|طلع|طلعلي|ابي|ابغي|اريد|عطني|اعطني|هات)( |$)/.test(q) && /(ايه|بطاق|شارك|مشاركه)/.test(q) && (/بطاق|شارك|مشاركه/.test(q)) && !/سوره|حمل|نزل/.test(q)){ const na=namedAyah(q); return {c:'share',s:na?na[0]:0,n:na?na[1]:0,col:colorOf(q)}; }
   { const jm=q.match(/(?:^| )(?:ال)?جز (.+)$/); if(jm && !/(حمل|نزل|احذف|امسح)/.test(q)){ const n=juzNum(jm[1]); if(n) return {c:'juz',n}; } }
   { const na=namedAyah(q); if(na && !/^(احذف|امسح|الغ|شيل|ازل)/.test(q)){ const o={c:'ayah',n:na[1],s:na[0],lbl:na[2]}; const rk0=findRec(q); if(rk0) o.k=rk0; return o; } }
   { const sp=speedCmd(q,W); if(sp) return sp; }
@@ -616,7 +625,7 @@ async function handle(t,inGap){
     case 'dlrm': { stopAudio(); const c=await dlRemove(p.n||0); await say(c<0?'تعذر حذف التحميل.':(p.n?'تم حذف تحميل سورة '+NAMES[p.n-1]+'.':'تم حذف كل التحميلات.')); return 'stop'; }
     case 'juz': { const [sn,an]=JUZ0[p.n-1]; if(isFull() && !FULLTM[rec] && an!==1){ await say('هذا القارئ يقرأ السورة كاملة، والجزء '+p.n+' يبدأ من وسط سورة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } surah=sn; save(); show('الجزء '+p.n+' · سورة '+NAMES[sn-1]+' · آية '+an); const a2=(isFull()&&!FULLTM[rec])?1:an; prefetch(sn,a2); playFrom(sn,a2); return 'stop'; }
       case 'cardcol': { if(!p.k){ await say('ألوان البطاقة: تركوازي، أخضر، أزرق، بنفسجي، عنابي، بني. قل: لون البطاقة أخضر.'); return ''; } CARDPAL=p.k; lsSet('card',p.k); await say('تم، لون البطاقة '+PALN[p.k]+'.'); return ''; }
-      case 'share': { const sn=p.s||surah, an=p.n||ayah; if(an>0 && isFull() && !FULLTM[rec] && !p.s){ await say('اختر آية، مثل: شارك آية الكرسي.'); return ''; } await say('جارٍ تجهيز البطاقة'); let f=null; try{ f=await makeCard(sn,an,p.col||CARDPAL); }catch(e){} if(f==='long'){ await say('هذه السورة طويلة على البطاقة. اطلب بطاقة لآية، مثل: شارك آية الكرسي، أو سورة قصيرة مثل الناس.'); return ''; } if(!f){ await say('تعذّر تجهيز البطاقة.'); return ''; } shareCard=f; sharePreview(f,sn,an,p.col||CARDPAL); await say('تم تجهيز البطاقة. راجعها واضغط مشاركة.'); return ''; }
+      case 'share': { const sn=p.s||surah, an=p.n||ayah; if(an>0 && isFull() && !FULLTM[rec] && !p.s){ await say('اختر آية، مثل: شارك آية الكرسي.'); return ''; } lastShareTs=Date.now(); await say('جارٍ تجهيز البطاقة'); let f=null; try{ f=await makeCard(sn,an,p.col||CARDPAL); }catch(e){} if(f==='long'){ await say('هذه السورة طويلة على البطاقة. اطلب بطاقة لآية، مثل: شارك آية الكرسي، أو سورة قصيرة مثل الناس.'); return ''; } if(!f){ await say('تعذّر تجهيز البطاقة.'); return ''; } shareCard=f; sharePreview(f,sn,an,p.col||CARDPAL); lastShareTs=Date.now(); await say('تم تجهيز البطاقة. راجعها واضغط مشاركة.'); lastShareTs=Date.now(); return 'stop'; }
       case 'time': { const m=timeText(); show(m); await say(m); return ''; }
     case 'dlq': { const sn=p.n||surah; const mine=DLS.has(rec+'|'+sn); let m; if(mine) m='نعم، سورة '+NAMES[sn-1]+' محمّلة بصوت '+rname()+'.'; else { const o=[...DLS].find(k=>+k.split('|')[1]===sn&&REC[k.split('|')[0]]); m=o?'سورة '+NAMES[sn-1]+' غير محمّلة بصوت '+rname()+'، لكنها محمّلة بصوت '+REC[o.split('|')[0]][0].split('·')[0].trim()+'.':'لا، سورة '+NAMES[sn-1]+' غير محمّلة. قل: حمّل سورة '+NAMES[sn-1]+'.'; } show(m); await say(m); return ''; }
     case 'dllist': { const m=dlListText(); show(m); await say(m); return ''; }
@@ -625,7 +634,7 @@ async function handle(t,inGap){
     case 'mark': await saveMark(); return '';
     case 'gomark': await goMark(); return 'stop';
     case 'where': { const m='وقفت عند سورة '+NAMES[surah-1]+'، آية '+ayah+'. قل: اكمل القراءة، لتكمل من هنا.'; show(m,'سورة '+NAMES[surah-1]+' · آية '+ayah); try{ await loadQ(); renderAy(surah,ayah); }catch(e){} await say(m); return ''; }
-    default: if(!inGap){ const fa=await findAyahByText(t); if(fa){ const [sn,an]=fa[0]; if(isFull() && !FULLTM[rec]){ await say('هذا القارئ يقرأ السورة كاملة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } surah=sn; save(); show('سورة '+NAMES[sn-1]+' · آية '+an); prefetch(sn,an); if(fa.length>1) await say('وجدتها في '+(fa.length>8?'عدة':fa.length)+' مواضع. أشغّل الأولى: سورة '+NAMES[sn-1]+'، آية '+an); playFrom(sn,an); return 'stop'; } await say('لم أفهم. قل: مساعدة، لسماع الأوامر.'); show('لم أفهم: «'+t+'»'); } return 'retry';
+    default: if(Date.now()-lastShareTs<12000) return 'stop'; if(!inGap){ const fa=await findAyahByText(t); if(fa){ const [sn,an]=fa[0]; if(isFull() && !FULLTM[rec]){ await say('هذا القارئ يقرأ السورة كاملة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } surah=sn; save(); show('سورة '+NAMES[sn-1]+' · آية '+an); prefetch(sn,an); if(fa.length>1) await say('وجدتها في '+(fa.length>8?'عدة':fa.length)+' مواضع. أشغّل الأولى: سورة '+NAMES[sn-1]+'، آية '+an); playFrom(sn,an); return 'stop'; } await say('لم أفهم. قل: مساعدة، لسماع الأوامر.'); show('لم أفهم: «'+t+'»'); } return 'retry';
   }
 }
 let sessId=0;
@@ -655,7 +664,7 @@ async function handleMulti(t){
   for(let k=0;k<parts.length;k++){ QUIET=(k<parts.length-1); try{ const r=await handle(parts[k],false); if(r==='stop') out='stop'; } finally{ QUIET=false; } }
   return out;
 }
-let sessListening=false, resumeOnTap=false, AUTORES=false;
+let lastShareTs=0; let sessListening=false, resumeOnTap=false, AUTORES=false;
 async function session(){
   resumeOnTap=playing; AUTORES=false; stopAudio(); try{ speechSynthesis.cancel(); }catch(e){}
   const my=++sessId, N=6;
