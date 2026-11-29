@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.24';
+const VER='1.25';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -210,25 +210,25 @@ function recolor(g,W,H,P){ const d=g.getImageData(0,0,W,H), a=d.data; const th=P
 async function makeCard(sn,an,palName){
   await loadQ(); const T=QT[sn]&&QT[sn][an]; if(!T) return null;
   const P=PALS[palName||CARDPAL]||PALS.teal; const im=await loadFrame(); if(!im) return null;
-  const txt=T.map(x=>x.t).join(' '); const W=im.naturalWidth, H=im.naturalHeight; const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
+  const txt=T.map(x=>x.t).join(' ').replace(/\u06DF/g,'\u06E0'); const W=im.naturalWidth, H=im.naturalHeight; const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d');
   try{ await document.fonts.load('60px Farah'); }catch(e){}
   await loadQF();
   g.drawImage(im,0,0); recolor(g,W,H,P);
   const hn=d=>String(d).replace(/\d/g,x=>'٠١٢٣٤٥٦٧٨٩'[x]);
   g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
-  g.fillStyle=P.m; g.font='62px Farah, serif'; g.fillText('سورة '+NAMES[sn-1],W/2,118);
+  g.fillStyle=P.m; g.font='64px QFont, "Geeza Pro", serif'; g.fillText('سورة '+NAMES[sn-1],W/2,122);
   const FONT='QFont,"Geeza Pro","Damascus","Noto Naskh Arabic",serif';
   const bx=100, bw=W-2*bx, top=220, bot=H-170, bh=bot-top;
   let fs=70, lines; for(;fs>=32;fs-=3){ g.font=fs+'px '+FONT; const ws=txt.split(' '); lines=[]; let l=''; for(const w of ws){ const t=l?l+' '+w:w; if(g.measureText(t).width>bw&&l){ lines.push(l); l=w; } else l=t; } if(l) lines.push(l); if((lines.length+1)*fs*1.9<=bh) break; }
   const lh=fs*1.9, y0=top+bh/2-(lines.length+1)*lh/2; g.fillStyle='#14110f'; g.font=fs+'px '+FONT;
   lines.forEach((l,i)=>g.fillText(l,W/2,y0+i*lh+lh/2));
-  const my=y0+lines.length*lh+lh/2, mr=Math.min(46,fs*0.75); g.beginPath(); g.arc(W/2,my,mr,0,7); g.fillStyle='#fdf9ee'; g.fill(); g.lineWidth=4; g.strokeStyle=P.m; g.stroke(); g.beginPath(); g.arc(W/2,my,mr-8,0,7); g.lineWidth=2; g.strokeStyle='#c9a15a'; g.stroke(); g.fillStyle=P.m; g.font=(mr*0.9)+'px Farah, serif'; g.fillText(hn(an),W/2,my+3);
-  g.fillStyle=P.m; g.font='44px Farah, serif'; g.fillText('قرآنك الصوتي',W/2,H-125);
+  const my=y0+lines.length*lh+lh/2, mr=Math.min(46,fs*0.75); g.beginPath(); g.arc(W/2,my,mr,0,7); g.fillStyle='#fdf9ee'; g.fill(); g.lineWidth=4; g.strokeStyle=P.m; g.stroke(); g.beginPath(); g.arc(W/2,my,mr-8,0,7); g.lineWidth=2; g.strokeStyle='#c9a15a'; g.stroke(); g.fillStyle=P.m; g.font=(mr*0.9)+'px Farah, "Geeza Pro", serif'; g.fillText(hn(an),W/2,my+3);
+  g.fillStyle=P.m; g.font='50px QFont, "Geeza Pro", serif'; g.fillText('قرآنك الصوتي',W/2,H-128);
   g.font='28px system-ui, sans-serif'; g.fillStyle='#6b6350'; g.direction='ltr'; g.fillText('qurank.app/voice.html',W/2,H-82);
   const blob=await new Promise(r=>c.toBlob(r,'image/png')); return blob?new File([blob],'ayah-'+sn+'-'+an+'.png',{type:'image/png'}):null;
 }
 async function doShare(f,sn,an){ const d={files:[f],title:'قرآنك الصوتي',text:'سورة '+NAMES[sn-1]+' · آية '+an}; if(navigator.canShare&&navigator.canShare(d)){ await navigator.share(d); return true; } return false; }
-function shareBtn(f,sn,an){ let b=$('shBtn'); if(!b){ b=document.createElement('button'); b.id='shBtn'; b.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:99;padding:18px 34px;font:700 1.3rem Farah,system-ui;border:0;border-radius:16px;background:#1e8f86;color:#fff'; document.body.appendChild(b); } b.textContent='اضغط لمشاركة البطاقة'; b.style.display='block'; b.onclick=async()=>{ try{ if(!await doShare(f,sn,an)){ const u=URL.createObjectURL(f); const a=document.createElement('a'); a.href=u; a.download=f.name; a.click(); } }catch(e){} b.style.display='none'; }; setTimeout(()=>{ if(b) b.style.display='none'; },45000); }
+function shareBtn(f,sn,an){ let b=$('shBtn'); if(!b){ b=document.createElement('button'); b.id='shBtn'; b.style.cssText='position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:99;padding:18px 34px;font:700 1.3rem system-ui,-apple-system,sans-serif;border:0;border-radius:16px;background:#1e8f86;color:#fff'; document.body.appendChild(b); } b.textContent='اضغط لمشاركة البطاقة'; b.style.display='block'; b.onclick=async()=>{ try{ if(!await doShare(f,sn,an)){ const u=URL.createObjectURL(f); const a=document.createElement('a'); a.href=u; a.download=f.name; a.click(); } }catch(e){} b.style.display='none'; }; setTimeout(()=>{ if(b) b.style.display='none'; },45000); }
 function findRec(q){ q=norm(q).replace(/ال/g,''); for(const k in KEY){ for(const w of KEY[k]){ if(q.includes(norm(w).replace(/ال/g,''))) return k; } } return ''; }
 const cache=new Map();
 function netUrl(s,a){ const r=REC[rec]; return 'https://everyayah.com/data/'+r[1]+'/'+pad(s,3)+pad(a,3)+'.mp3'; }
