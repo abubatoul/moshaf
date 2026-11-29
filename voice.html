@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.32';
+const VER='1.33';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -599,9 +599,9 @@ async function handle(t,inGap){
     case 'chgSur': try{ pkOpen('s'); }catch(e){} show('قل اسم السورة، أو اخترها من القائمة'); await say('قل اسم السورة.'); return '';
     case 'who': await say('القارئ '+rname()+'، وأنت في سورة '+NAMES[surah-1]); return '';
     case 'talq': { const want=(p.on===null)?!talq:p.on; p.on=want; } if(p.on&&isFull()){ await say('هذا القارئ يقرأ السورة كاملة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } talq=p.on; save(); updTalq(); if(p.on){ stopAudio(); await say('وضع الترديد. بعد كل آية، اقرأ أنت.'); playFrom(surah,ayah); return 'stop'; } await say('تم إلغاء وضع الترديد.'); return '';
-    case 'txt': setTxt(p.on===null?!showTxt:p.on); return '';
-    case 'gap': { const want=(p.on===null)?!gapListen:p.on; p.on=want; } gapListen=p.on; save(); updGap(); await say(p.on?'سأستمع إلى أوامرك بين الآيات.':'لن أستمع بين الآيات.'); return '';
-    case 'rec': try{ pkClose(); }catch(e){} rec=p.k; save(); prefetch(surah,isFull()?1:ayah); show('القارئ: '+rname()); playFrom(surah,isFull()?1:ayah); return 'stop';
+    case 'txt': setTxt(p.on===null?!showTxt:p.on); AUTORES=true; return '';
+    case 'gap': { const want=(p.on===null)?!gapListen:p.on; p.on=want; } gapListen=p.on; save(); updGap(); await say(p.on?'سأستمع إلى أوامرك بين الآيات.':'لن أستمع بين الآيات.'); AUTORES=true; return '';
+    case 'rec': try{ pkClose(); }catch(e){} rec=p.k; save(); { const a0=(isFull()&&!FULLTM[rec])?1:ayah; prefetch(surah,a0); show('القارئ: '+rname()); playFrom(surah,a0); } return 'stop';
     case 'surah': { try{ pkClose(); }catch(e){} const changed=!!p.k&&p.k!==rec; if(p.k){ rec=p.k; save(); } surah=p.n; ayah=1; save(); prefetch(surah,1); show('سورة '+NAMES[surah-1]+(changed?' · '+rname():'')); playFrom(surah,1); return 'stop'; }
     case 'nextS': if(surah<114){ prefetch(surah+1,1); playFrom(surah+1,1); } return 'stop';
     case 'prevS': if(surah>1){ prefetch(surah-1,1); playFrom(surah-1,1); } return 'stop';
@@ -609,7 +609,7 @@ async function handle(t,inGap){
     case 'prev': if(isFull()){ if(surah>1) playFrom(surah-1,1); } else if(ayah>1) playFrom(surah,ayah-1); else if(surah>1) playFrom(surah-1,1); return 'stop';
     case 'again': playFrom(surah,isFull()?1:Math.max(1,ayah-(inGap?1:0))); return 'stop';
     case 'ayah': { if(p.k&&p.k!==rec){ rec=p.k; save(); } const sn=p.s||surah; if(isFull() && !FULLTM[rec]){ await say('هذا القارئ يقرأ السورة كاملة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } if(p.n>=1&&p.n<=COUNTS[sn-1]){ if(p.s){ surah=sn; save(); } if(p.lbl) show(p.lbl); prefetch(sn,p.n); playFrom(sn,p.n); return 'stop'; } await say('رقم الآية غير صحيح.'); return ''; }
-    case 'speed': { let v=(p.to!=null)?p.to:(spd+p.d); v=Math.round(Math.max(0.5,Math.min(2,v))*20)/20; if(Math.abs(v-1)<0.04) v=1; const was=spd; spd=v; lsSet('spd',spd); spdUi(); fixRate(); const txt=(p.to===1)?'تم ضبط السرعة على العادية.':(v===was)?(p.d>0||p.to===2?'هذه أعلى سرعة.':'هذه أقل سرعة.'):(v>was?'تمت زيادة السرعة.':'تم تخفيض السرعة.'); show(txt.replace('.','')+' · '+(Math.round(spd*100)/100)+'×'); if(!playing) await say(txt); return ''; }
+    case 'speed': { let v=(p.to!=null)?p.to:(spd+p.d); v=Math.round(Math.max(0.5,Math.min(2,v))*20)/20; if(Math.abs(v-1)<0.04) v=1; const was=spd; spd=v; lsSet('spd',spd); spdUi(); fixRate(); const txt=(p.to===1)?'تم ضبط السرعة على العادية.':(v===was)?(p.d>0||p.to===2?'هذه أعلى سرعة.':'هذه أقل سرعة.'):(v>was?'تمت زيادة السرعة.':'تم تخفيض السرعة.'); show(txt.replace('.','')+' · '+(Math.round(spd*100)/100)+'×'); if(!playing) await say(txt); AUTORES=true; return ''; }
     case 'dl': { const sn=p.n||surah; if(isFull() && (REC[rec][3]||[]).includes(sn)){ await say('سورة '+NAMES[sn-1]+' غير متوفرة عند هذا القارئ'); return ''; } stopAudio(); const full=isFull(); const had=full?DLS.has(rec+'|'+sn):DLS.has(rec+'|'+sn); if(had){ await say('سورة '+NAMES[sn-1]+' محمّلة من قبل، وتعمل بدون إنترنت.'); return 'stop'; } show('جارٍ تحميل سورة '+NAMES[sn-1]); await say('جارٍ تحميل سورة '+NAMES[sn-1]+'. انتظر قليلا.'); const ok=await dlSurah(sn,null,(d,n)=>show('جارٍ تحميل سورة '+NAMES[sn-1]+' · '+d+' من '+n)); show(ok?'تم تحميل سورة '+NAMES[sn-1]:'تعذر إكمال التحميل'); await say(ok?'تم تحميل سورة '+NAMES[sn-1]+'. تعمل الآن بدون إنترنت.':'تعذر إكمال التحميل. تأكد من الإنترنت وحاول مرة ثانية.'); return 'stop'; }
     case 'dlrm': { stopAudio(); const c=await dlRemove(p.n||0); await say(c<0?'تعذر حذف التحميل.':(p.n?'تم حذف تحميل سورة '+NAMES[p.n-1]+'.':'تم حذف كل التحميلات.')); return 'stop'; }
     case 'juz': { const [sn,an]=JUZ0[p.n-1]; if(isFull() && !FULLTM[rec] && an!==1){ await say('هذا القارئ يقرأ السورة كاملة، والجزء '+p.n+' يبدأ من وسط سورة. اختر قارئًا يقرأ آيةً آية، مثل الحُذيفي وعبدالباسط.'); return ''; } surah=sn; save(); show('الجزء '+p.n+' · سورة '+NAMES[sn-1]+' · آية '+an); const a2=(isFull()&&!FULLTM[rec])?1:an; prefetch(sn,a2); playFrom(sn,a2); return 'stop'; }
@@ -653,9 +653,9 @@ async function handleMulti(t){
   for(let k=0;k<parts.length;k++){ QUIET=(k<parts.length-1); try{ const r=await handle(parts[k],false); if(r==='stop') out='stop'; } finally{ QUIET=false; } }
   return out;
 }
-let sessListening=false, resumeOnTap=false;
+let sessListening=false, resumeOnTap=false, AUTORES=false;
 async function session(){
-  resumeOnTap=playing; stopAudio(); try{ speechSynthesis.cancel(); }catch(e){}
+  resumeOnTap=playing; AUTORES=false; stopAudio(); try{ speechSynthesis.cancel(); }catch(e){}
   const my=++sessId, N=6;
   for(let i=0;i<N;i++){
     sessListening=true; const t=await listenOnce(i>0?4000:8000,i>0); sessListening=false; if(my!==sessId) return; $('bigT').textContent=t?'جاري التنفيذ':'اضغط للتحدث';
@@ -663,6 +663,7 @@ async function session(){
       if(i<N-1){ if(i===0){ show('لم أسمع شيئًا'); await say('لم أسمع شيئًا.'); } else show(resumeOnTap?'تحدث … أو اضغط لمعاودة التشغيل':'تحدث …'); if(my!==sessId) return; continue; }
       break; }
     const r=await handleMulti(t); if(my!==sessId) return;
+    if(r==='' && resumeOnTap && AUTORES){ AUTORES=false; playFrom(surah,(isFull()&&!FULLTM[rec])?1:ayah); return; } // أمر إعدادات أثناء القراءة: نفّذ وكمّل تلقائيًا
     if(r===''){ i=-1; continue; } // نُفّذ أمر إعدادات بلا تشغيل: افتح المايك للأمر التالي تلقائيًا
     if(r==='retry' && i<2) continue;
     if(r==='retry') break;
