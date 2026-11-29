@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.10';
+const VER='1.11';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -185,6 +185,10 @@ function findSurah(q){
 const NW={واحد:1,احد:1,اثنين:2,اثنان:2,اثنا:2,ثلاثه:3,ثلاث:3,اربعه:4,اربع:4,خمسه:5,خمس:5,سته:6,ست:6,سبعه:7,سبع:7,ثمانيه:8,ثماني:8,ثمان:8,تسعه:9,تسع:9,عشره:10,عشر:10,عشرين:20,ثلاثين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,ثمانين:80,تسعين:90,مئه:100,ميه:100,مائه:100,مئتين:200,ميتين:200,مايتين:200,ميتان:200,مايتان:200,ماتين:200,مايه:100,مية:100,ثلاثمئه:300,تلاته:3,تلات:3,تمانيه:8,تمان:8,تمنيه:8,اتنين:2,حداشر:11,احداشر:11,اتناشر:12,اطناشر:12,تلتاشر:13,تلاتاشر:13,اربعتاشر:14,خمستاشر:15,ستاشر:16,سبعتاشر:17,تمنتاشر:18,تسعتاشر:19,تلاتين:30,تمانين:80,تلتميه:300,تلاتميه:300};
 function numWords(q){ q=q.trim(); if(/^\d+$/.test(q)) return +q; let t=0,any=false; for(const w of q.split(' ')){ if(!w) continue; let k=norm(w); if(NW[k]==null && k[0]==='و' && NW[k.slice(1)]!=null) k=k.slice(1); if(NW[k]!=null){ t+=NW[k]; any=true; } else if(/^\d+$/.test(k)){ t+=+k; any=true; } else return 0; } return any?t:0; }
 const KEY={afasy:['عفاسي','مشاري'],aj:['عجمي'],bm:['عبدالباسط','عبد الباسط','باسط'],hs:['حصري'],mn:['منشاوي'],bn:['البنا','بنا'],tb:['طبلاوي'],mq:['معيقلي','ماهر'],ds:['دوسري','ياسر'],qt:['قطامي','ناصر'],sd:['سديس'],sh:['شريم'],gm:['غامدي','سعد'],hd:['حذيفي'],kr:['منصوري','كريم'],pk:['بيشه','بيشوا'],rk:['رعد كردي','رعد الكردي'],az:['عزاوي'],ak:['كاظمي'],kh:['خليل'],mt:['ميثم','التمار'],bs:['بصفر'],bd:['بدير'],sr:['شاطري'],ja:['علي جابر','جابر'],hr:['رفاعي','هاني'],mj:['جبريل'],my:['ايوب','أيوب']};
+function surahPart(q,rk){ const out=[]; let skip=false, mk=false; for(const w of q.split(' ')){ const n=norm(w); if(/^(بصوت|بقراءه|بقراءة|القاري|قاري|للقاري|الشيخ|شيخ|للشيخ|مع|بصوته)$/.test(n)){ skip=true; mk=true; continue; } if(skip&&/^(ال)?سوره$/.test(n)) skip=false; if(skip) continue; out.push(w); }
+  let r=out; for(const kw of (KEY[rk]||[])){ const nk=norm(kw).replace(/ال/g,''); r=r.filter(x=>norm(x).replace(/ال/g,'')!==nk); } const nm=new Set(); String((REC[rk]||[''])[0]).split(/[\s·]+/).forEach(x=>{ if(x) nm.add(norm(x).replace(/ال/g,'')); }); (KEY[rk]||[]).forEach(kw=>kw.split(' ').forEach(x=>nm.add(norm(x).replace(/ال/g,''))));
+  const alt=q.split(' ').filter(w=>{ const n=norm(w); return !/^(بصوت|بقراءه|بقراءة|القاري|قاري|للقاري|الشيخ|شيخ|للشيخ|مع|بصوته)$/.test(n) && !nm.has(n.replace(/ال/g,'')); }).join(' ').trim();
+  return {s:r.join(' ').trim(), alt, mk}; }
 function findRec(q){ q=norm(q).replace(/ال/g,''); for(const k in KEY){ for(const w of KEY[k]){ if(q.includes(norm(w).replace(/ال/g,''))) return k; } } return ''; }
 const cache=new Map();
 function netUrl(s,a){ const r=REC[rec]; return 'https://everyayah.com/data/'+r[1]+'/'+pad(s,3)+pad(a,3)+'.mp3'; }
@@ -497,7 +501,7 @@ function parse(t){
 
   if(/^(شغل|ابدا|تشغيل|شغل القران|استمر)$/.test(q)) return {c:'play'};
   const rk=findRec(q);
-  if(rk && hasS){ const sq=q.replace(/(بصوت|القاري|الشيخ).*$/,'').trim(); const sn=findSurah(sq); if(sn) return {c:'surah',n:sn,k:rk}; return {c:'rec',k:rk}; }
+  if(rk){ const sp=surahPart(q,rk); if(hasS||sp.mk){ let sn=sp.s?findSurah(sp.s):0; if(!sn&&sp.alt) sn=findSurah(sp.alt); if(sn) return {c:'surah',n:sn,k:rk}; if(hasS) return {c:'rec',k:rk}; } }
   if(rk && (/^(القاري|قاري|بصوت|الشيخ)/.test(q)||NN.indexOf(q.replace(/^ال/,''))<0)) return {c:'rec',k:rk};
   const sn=findSurah(q); if(sn) return {c:'surah',n:sn};
   return {c:'unknown',q};
