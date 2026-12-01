@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.48';
+const VER='1.49';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -732,14 +732,15 @@ $('bTog').addEventListener('click',()=>{ setBtns(!showBtns); show(showBtns?'تم
 let mark=lsGet('mark',null);
 let mkOpen=false, mkT=null;
 function updMark(){ const m=$('bMark'), g=$('bGo'), n=$('bNew'); const open=!!(mark&&mkOpen); clearTimeout(mkT); if(open) mkT=setTimeout(()=>{ mkOpen=false; updMark(); },30000); m.style.display=open?'none':''; g.style.display=open?'':'none'; n.style.display=open?'':'none'; m.textContent=mark?'العلامة':'وضع علامة'; m.setAttribute('aria-label',mark?'العلامة. اضغط لإظهار الذهاب للعلامة أو علامة جديدة':'وضع علامة في المكان الحالي'); m.setAttribute('aria-expanded',open?'true':'false'); }
-async function saveMark(mode){ const p=curAy?{s:curAy[0],a:curAy[1]}:{s:surah,a:ayah}; mark={s:p.s,a:p.a,r:rec}; lsSet('mark',mark); updMark(); const m='تم حفظ العلامة: سورة '+NAMES[p.s-1]+'، آية '+p.a+'.'; if(mode==='speak'){ show(m); const a=audio, wasP=playing&&a&&!a.paused; try{ if(wasP) a.pause(); }catch(e){} await say(m); try{ if(wasP&&playing) a.play(); }catch(e){} return; } // الضغط المطوّل أو زر العلامة: كتابة ونطق، ويوقف القراءة لحظة ثم يكمل
+async function saveMark(mode){ const p=curAy?{s:curAy[0],a:curAy[1]}:{s:surah,a:ayah}; mark={s:p.s,a:p.a,r:rec}; lsSet('mark',mark); updMark(); const m='تم حفظ العلامة: سورة '+NAMES[p.s-1]+'، آية '+p.a+'.'; if(mode==='text'){ show(m); return; } /* أزرار الشاشة: كتابة فقط، بلا نطق ولا قطع للقراءة */
+  if(mode==='speak'){ show(m); const a=audio, wasP=playing&&a&&!a.paused; try{ if(wasP) a.pause(); }catch(e){} await say(m); try{ if(wasP&&playing) a.play(); }catch(e){} return; } // الضغط المطوّل (للمكفوفين): كتابة ونطق، ويوقف القراءة لحظة ثم يكمل
   if(playing){ show(m); unlockBeep(); await beep(); await beep(); } else await say(m); }
 async function goMark(){ if(!mark){ await say('لا يوجد علامة محفوظة. قل: احفظ المكان، لحفظ علامة.'); return; } stopAudio(); if(mark.r&&REC[mark.r]) rec=mark.r; surah=mark.s; ayah=mark.a; save(); await say('الذهاب للعلامة: سورة '+NAMES[surah-1]+'، آية '+ayah+'.'); playFrom(surah,ayah); }
 updMark();
 const mb=$('bMark');
-mb.addEventListener('click',()=>{ unlockBeep(); if(mark){ mkOpen=true; updMark(); show('اختر: الذهاب للعلامة، أو علامة جديدة'); } else saveMark('speak'); });
+mb.addEventListener('click',()=>{ unlockBeep(); if(mark){ mkOpen=true; updMark(); show('اختر: الذهاب للعلامة، أو علامة جديدة'); } else saveMark('text'); });
 $('bGo').addEventListener('click',()=>{ unlockBeep(); mkOpen=false; updMark(); goMark(); });
-$('bNew').addEventListener('click',()=>{ unlockBeep(); mkOpen=false; updMark(); saveMark('speak'); });
+$('bNew').addEventListener('click',()=>{ unlockBeep(); mkOpen=false; updMark(); saveMark('text'); });
 $('bGo').setAttribute('aria-label','الذهاب للعلامة المحفوظة'); $('bNew').setAttribute('aria-label','وضع علامة جديدة في المكان الحالي بدل القديمة');
 updTxt();
 $('bTxt').addEventListener('click',()=>{ setTxt(!showTxt); tick(showTxt); });
