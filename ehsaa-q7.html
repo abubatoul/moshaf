@@ -14,20 +14,29 @@ h1{font-size:1.3rem;color:var(--a);margin:.4rem 0 1rem}h2{font-size:1.1rem;color
 table{width:100%;border-collapse:collapse;margin-top:1rem;background:var(--s);border:1px solid var(--l);border-radius:14px;overflow:hidden}
 th,td{padding:.55rem .7rem;text-align:center;border-bottom:1px solid var(--l)}th{color:var(--m);font-weight:500;font-size:.9rem}
 .n{color:var(--m);font-size:.85rem;margin-top:.8rem;line-height:1.7}button{font:inherit;margin-top:1rem;width:100%;height:2.6rem;border-radius:10px;border:0;background:var(--a);color:#fff}
+.sec{background:var(--s);border:1px solid var(--l);border-radius:14px;margin:.8rem 0;padding:0 .8rem}
+.sec summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:1rem .2rem;font-size:1.1rem;color:var(--g);font-weight:600}
+.sec summary::-webkit-details-marker{display:none}
+.sec summary::after{content:"▾";color:var(--m);font-size:1.1rem;transition:transform .2s;margin-inline-start:.5rem}
+.sec[open] summary::after{transform:rotate(180deg)}
+.sec summary span{flex:1;text-align:right}.sec summary em{font-style:normal;color:var(--m);font-size:.85rem;font-weight:400}
+.sec[open]{padding-bottom:.9rem}.sec .c{background:var(--bg)}
 </style></head><body>
 <h1>إحصاءات القرآن الكريم</h1>
-<div id="mushaf"><h2>تطبيق المصحف</h2><div class="g" id="g1"></div><table id="t1" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></div>
-<div id="voice"><h2>قرآنك الصوتي</h2><div class="g" id="g2"></div><table id="t2" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></div>
-<div id="stories"><h2>حكايات قبل النوم</h2><div class="g" id="g3"></div><table id="t3" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></div>
+<details class="sec" id="mushaf"><summary><span>تطبيق المصحف</span><em id="s1">…</em></summary><div class="g" id="g1"></div><table id="t1" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></details>
+<details class="sec" id="voice"><summary><span>قرآنك الصوتي</span><em id="s2">…</em></summary><div class="g" id="g2"></div><table id="t2" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></details>
+<details class="sec" id="stories"><summary><span>حكايات قبل النوم</span><em id="s3">…</em></summary><div class="g" id="g3"></div><table id="t3" hidden><thead><tr><th>اليوم</th><th>عدد الفتحات</th><th>أجهزة مختلفة</th></tr></thead><tbody></tbody></table></details>
 <p class="n" id="n">جارٍ التحميل…</p>
 <button id="r" type="button">تحديث</button>
 <script>
 const B='https://khatmat-quraan-default-rtdb.europe-west1.firebasedatabase.app/khatma/';
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function render(d,gid,tid){
+  const sm=document.getElementById('s'+gid.slice(1));
   const g=document.getElementById(gid),t=document.getElementById(tid),tb=t.querySelector('tbody');
-  if(!d){g.innerHTML='<div class="c" style="grid-column:1/3"><span>لا توجد بيانات بعد.</span></div>';t.hidden=true;return;}
+  if(!d){if(sm)sm.textContent='لا بيانات';g.innerHTML='<div class="c" style="grid-column:1/3"><span>لا توجد بيانات بعد.</span></div>';t.hidden=true;return;}
   const total=(d.total&&d.total.opens)||0, devs=(d.total&&d.total.devices)||0;
+  if(sm)sm.textContent=ar(total)+' فتحة';
   const days=d.days||{};const keys=Object.keys(days).sort().reverse();
   const today=new Date(Date.now()+3*3600*1000).toISOString().slice(0,10);
   const td=days[today]||{};const tdev=Object.keys(td.dev||{}).length;
@@ -44,9 +53,9 @@ async function load(){
   const n=document.getElementById('n');n.textContent='جارٍ التحميل…';
   const [a,b,c]=await Promise.allSettled([get('mushafStats'),get('voiceStats'),get('storyStats')]);
   let fail=0;
-  if(a.status==='fulfilled') render(a.value,'g1','t1'); else {fail++;document.getElementById('g1').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
-  if(b.status==='fulfilled') render(b.value,'g2','t2'); else {fail++;document.getElementById('g2').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
-  if(c.status==='fulfilled') render(c.value,'g3','t3'); else {fail++;document.getElementById('g3').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
+  if(a.status==='fulfilled') render(a.value,'g1','t1'); else {fail++;document.getElementById('s1').textContent='تعذّر';document.getElementById('g1').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
+  if(b.status==='fulfilled') render(b.value,'g2','t2'); else {fail++;document.getElementById('s2').textContent='تعذّر';document.getElementById('g2').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
+  if(c.status==='fulfilled') render(c.value,'g3','t3'); else {fail++;document.getElementById('s3').textContent='تعذّر';document.getElementById('g3').innerHTML='<div class="c" style="grid-column:1/3"><span>تعذّر جلب البيانات.</span></div>';}
   n.textContent=fail===3?'تعذّر جلب البيانات. تحقق من الاتصال.':'«أجهزة» تعني متصفحات مختلفة، وليس أشخاصاً. ومن يمسح بيانات المتصفح أو يستخدم جهازاً ثانياً يُحسب مرة جديدة. أرقام كل تطبيق منفصلة عن الآخر.';
 }
 document.getElementById('r').addEventListener('click',load);load();
