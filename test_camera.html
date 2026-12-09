@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.07 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.08 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -114,7 +114,7 @@ function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
 }
 
 /* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
-const BACK=8,MINW=4,MARG=0;
+const BACK=8,MINW=4,MARG=0,FAST=6;
 function locate(text){
   const O=words(text);
   if(O.length<4)return null;
@@ -164,7 +164,7 @@ const VARS=[
 function frameToCanvas(src,w,h,vi=0){
   const V=VARS[vi%VARS.length];
   const cw=w*V.crop,ch=h*V.crop,sx=(w-cw)/2,sy=(h-ch)/2;
-  const scale=Math.min(1,1600/Math.max(cw,ch));
+  const scale=Math.min(1,1000/Math.max(cw,ch));
   const c=document.createElement('canvas');c.width=cw*scale;c.height=ch*scale;
   const x=c.getContext('2d');x.filter=V.f;x.drawImage(src,sx,sy,cw,ch,0,0,c.width,c.height);
   return c;
@@ -187,13 +187,16 @@ async function scanConfirm(getCanvas,maxTries=4){
     const got=[];
     for(let i=0;i<maxTries;i++){
       status(i?`أتأكد… (${i+1})`:'أقرأ الصفحة…');
+      const t0=performance.now();
       const r=await readOnce(getCanvas(i));
+      status(`قرأت في ${Math.round((performance.now()-t0)/100)/10} ثانية`);
+      // مسار سريع: قراءة واحدة قوية تكفي؛ الضعيفة بس تحتاج تأكيد من قراءة ثانية
+      if(r&&r.matched>=FAST){showResult(r);return r}
       if(r){
         const m=got.find(g=>agree(g,r));
         if(m){const best=m.matched>=r.matched?m:r;best.first=Math.min(m.first,r.first);showResult(best);return best}
         got.push(r);
       }
-      await new Promise(z=>setTimeout(z,350));
     }
     status(got.length?'ما تأكدت من الصفحة، ثبّت الجوال وقرّب أكثر.':'ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
     return null;
