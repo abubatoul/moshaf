@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.08 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.10 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -57,7 +57,7 @@
   <button id="bStop" class="sec" disabled>■ إيقاف</button>
 </div>
 
-<details><summary>تفاصيل للمطوّر (النص المقروء)</summary><pre id="dbg"></pre></details>
+<details><summary>تفاصيل للمطوّر (النص المقروء)</summary><button id="bRep" class="sec" style="margin:8px 0">📋 انسخ تقرير القراءات</button><pre id="dbg"></pre></details>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
@@ -114,7 +114,7 @@ function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
 }
 
 /* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
-const BACK=8,MINW=4,MARG=0,FAST=6;
+const BACK=8,MINW=4,MARG=0,FAST=10,FASTM=2;
 function locate(text){
   const O=words(text);
   if(O.length<4)return null;
@@ -139,6 +139,7 @@ function locate(text){
   // لازم يتفوق الموضع الأفضل بوضوح على أي موضع بعيد ثاني، وإلا هو تخمين
   let s2=0;for(const [b,v] of votes){if(Math.abs(b-best)>3&&v>s2)s2=v}
   if(s2>0&&bs<MARG*s2)return null;
+  const margin=s2>0?bs/s2:99;
   hs.sort((x,y)=>x[1]-y[1]);
   // البداية: أول كلمة مطابقة ممكن تكون بعد أول آية بالصفحة (السطر الأول غالبًا مقروء ضعيف)،
   // فنرجع للخلف بعدد الكلمات المقروءة قبلها (بحد أقصى) ونكرر آية بدل ما نفوّت آية
@@ -147,7 +148,7 @@ function locate(text){
   let first=AY[sp];
   if(AYAHS[first][0]!==AYAHS[g0][0])first=AY[hs[0][1]]-(AYAHS[g0][1]-1); // لا نتجاوز بداية السورة
   const last=AY[hs[hs.length-1][1]];
-  return {first,last,score:bs,matched:distinct,total:O.length};
+  return {first,last,score:bs,matched:distinct,total:O.length,margin};
 }
 
 /* ---------- OCR ---------- */
@@ -170,35 +171,40 @@ function frameToCanvas(src,w,h,vi=0){
   return c;
 }
 let busy=false;
+const LOG=[];
 async function readOnce(c){
   const w=await getWorker();
   const t0=performance.now();
   const {data}=await w.recognize(c);
   const r=locate(data.text);
+  LOG.push({ver:'0.10',ms:Math.round(performance.now()-t0),words:data.text.split(/\s+/).length,text:data.text.slice(0,700),res:r&&{s:AYAHS[r.first][0],a:AYAHS[r.first][1],m:r.matched,t:r.total,mg:Math.round(r.margin*100)/100}});
+  if(LOG.length>40)LOG.shift();
   dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`${r.matched}/${r.total} كلمة · ${nameOf(r.first)} ${AYAHS[r.first][1]}`:'لا تطابق'));
   return r;
 }
 // اتفاق قراءتين مستقلتين: نفس السورة والبداية متقاربة
 function agree(a,b){return a&&b&&AYAHS[a.first][0]===AYAHS[b.first][0]&&Math.abs(a.first-b.first)<=10}
 // نقرأ بعدة طرق (تباين وقص مختلف) وما نعلن إلا إذا اتفقت قراءتان
-async function scanConfirm(getCanvas,maxTries=4){
+let hasResult=false;
+async function scanConfirm(getCanvas,maxTries=4,quiet=false){
   if(busy)return null;busy=true;
+  const st=t=>{if(!(quiet&&hasResult))status(t)};
   try{
     const got=[];
     for(let i=0;i<maxTries;i++){
-      status(i?`أتأكد… (${i+1})`:'أقرأ الصفحة…');
+      st(i?`أتأكد… (${i+1})`:'أقرأ الصفحة…');
       const t0=performance.now();
       const r=await readOnce(getCanvas(i));
-      status(`قرأت في ${Math.round((performance.now()-t0)/100)/10} ثانية`);
+      st(`قرأت في ${Math.round((performance.now()-t0)/100)/10} ثانية`);
       // مسار سريع: قراءة واحدة قوية تكفي؛ الضعيفة بس تحتاج تأكيد من قراءة ثانية
-      if(r&&r.matched>=FAST){showResult(r);return r}
+      if(r&&r.matched>=FAST&&r.margin>=FASTM){showResult(r);return r}
       if(r){
         const m=got.find(g=>agree(g,r));
         if(m){const best=m.matched>=r.matched?m:r;best.first=Math.min(m.first,r.first);showResult(best);return best}
         got.push(r);
       }
     }
-    status(got.length?'ما تأكدت من الصفحة، ثبّت الجوال وقرّب أكثر.':'ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
+    st(got.length?'ما تأكدت من الصفحة، ثبّت الجوال وقرّب أكثر.':'ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
     return null;
   }catch(e){status('خطأ: '+e.message);return null}
   finally{busy=false}
@@ -208,6 +214,7 @@ async function scanConfirm(getCanvas,maxTries=4){
 let cur=-1;
 const nameOf=gi=>SURAH[AYAHS[gi][0]-1];
 function showResult(r){
+  hasResult=true;try{$('auto').checked=false;clearInterval(autoTimer)}catch(e){}
   cur=r.first;
   const a=AYAHS[r.first],b=AYAHS[r.last];
   const range=a[0]===b[0]?`الآيات ${a[1]}–${b[1]}`:`من الآية ${a[1]}`;
@@ -249,16 +256,21 @@ $('bStart').onclick=async()=>{
     getWorker().then(()=>status('جاهز، وجّه الكاميرا على الصفحة'));
   }catch(e){status('ما قدرت أشغل الكاميرا: '+e.message)}
 };
-$('bSnap').onclick=()=>{unlockA();scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i))};
+$('bSnap').onclick=()=>{unlockA();hasResult=false;scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i))};
 $('auto').onchange=e=>{
   unlockA();clearInterval(autoTimer);
   if(e.target.checked){
     autoTimer=setInterval(async()=>{
       if(busy||!v.videoWidth)return;
-      const r=await scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i),3);
+      const r=await scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i),3,true);
       if(r){$('auto').checked=false;clearInterval(autoTimer)}
     },1500);
   }
+};
+$('bRep').onclick=async()=>{
+  const t=JSON.stringify(LOG,null,1);
+  try{await navigator.clipboard.writeText(t);status('تم نسخ التقرير ✓ ألصقه في المحادثة')}
+  catch(e){$('dbg').textContent=t;status('انسخ النص الظاهر بالأسفل يدويًا')}
 };
 $('file').addEventListener('click',unlockA);
 $('file').onchange=e=>{
