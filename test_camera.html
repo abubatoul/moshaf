@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.05 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.06 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -156,24 +156,47 @@ async function getWorker(){
   if(!worker){status('جاري تحميل قارئ النصوص (أول مرة فقط)…');worker=await Tesseract.createWorker('ara')}
   return worker;
 }
-function frameToCanvas(src,w,h){
-  const scale=Math.min(1,1600/Math.max(w,h));
-  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
-  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(src,0,0,c.width,c.height);
+const VARS=[
+  {f:'grayscale(1) contrast(1.3)',crop:1},
+  {f:'grayscale(1) contrast(1.8) brightness(1.1)',crop:.88},
+  {f:'grayscale(1)',crop:.95}
+];
+function frameToCanvas(src,w,h,vi=0){
+  const V=VARS[vi%VARS.length];
+  const cw=w*V.crop,ch=h*V.crop,sx=(w-cw)/2,sy=(h-ch)/2;
+  const scale=Math.min(1,1600/Math.max(cw,ch));
+  const c=document.createElement('canvas');c.width=cw*scale;c.height=ch*scale;
+  const x=c.getContext('2d');x.filter=V.f;x.drawImage(src,sx,sy,cw,ch,0,0,c.width,c.height);
   return c;
 }
 let busy=false;
-async function readCanvas(c){
+async function readOnce(c){
+  const w=await getWorker();
+  const t0=performance.now();
+  const {data}=await w.recognize(c);
+  const r=locate(data.text);
+  dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`${r.matched}/${r.total} كلمة · ${nameOf(r.first)} ${AYAHS[r.first][1]}`:'لا تطابق'));
+  return r;
+}
+// اتفاق قراءتين مستقلتين: نفس السورة والبداية متقاربة
+function agree(a,b){return a&&b&&AYAHS[a.first][0]===AYAHS[b.first][0]&&Math.abs(a.first-b.first)<=10}
+// نقرأ بعدة طرق (تباين وقص مختلف) وما نعلن إلا إذا اتفقت قراءتان
+async function scanConfirm(getCanvas,maxTries=4){
   if(busy)return null;busy=true;
   try{
-    const w=await getWorker();
-    status('أقرأ الصفحة…');
-    const t0=performance.now();
-    const {data}=await w.recognize(c);
-    const r=locate(data.text);
-    dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`${r.matched}/${r.total} كلمة`:'لا تطابق'));
-    if(r)showResult(r);else status('ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
-    return r;
+    const got=[];
+    for(let i=0;i<maxTries;i++){
+      status(i?`أتأكد… (${i+1})`:'أقرأ الصفحة…');
+      const r=await readOnce(getCanvas(i));
+      if(r){
+        const m=got.find(g=>agree(g,r));
+        if(m){const best=m.matched>=r.matched?m:r;best.first=Math.min(m.first,r.first);showResult(best);return best}
+        got.push(r);
+      }
+      await new Promise(z=>setTimeout(z,350));
+    }
+    status(got.length?'ما تأكدت من الصفحة، ثبّت الجوال وقرّب أكثر.':'ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
+    return null;
   }catch(e){status('خطأ: '+e.message);return null}
   finally{busy=false}
 }
@@ -223,13 +246,13 @@ $('bStart').onclick=async()=>{
     getWorker().then(()=>status('جاهز، وجّه الكاميرا على الصفحة'));
   }catch(e){status('ما قدرت أشغل الكاميرا: '+e.message)}
 };
-$('bSnap').onclick=()=>{unlockA();readCanvas(frameToCanvas(v,v.videoWidth,v.videoHeight))};
+$('bSnap').onclick=()=>{unlockA();scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i))};
 $('auto').onchange=e=>{
   unlockA();clearInterval(autoTimer);
   if(e.target.checked){
     autoTimer=setInterval(async()=>{
       if(busy||!v.videoWidth)return;
-      const r=await readCanvas(frameToCanvas(v,v.videoWidth,v.videoHeight));
+      const r=await scanConfirm(i=>frameToCanvas(v,v.videoWidth,v.videoHeight,i),3);
       if(r){$('auto').checked=false;clearInterval(autoTimer)}
     },1500);
   }
@@ -238,7 +261,7 @@ $('file').addEventListener('click',unlockA);
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const img=new Image();
-  img.onload=()=>readCanvas(frameToCanvas(img,img.naturalWidth,img.naturalHeight));
+  img.onload=()=>scanConfirm(i=>frameToCanvas(img,img.naturalWidth,img.naturalHeight,i));
   img.src=URL.createObjectURL(f);
 };
 
