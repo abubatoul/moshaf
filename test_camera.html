@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.02 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.03 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -114,6 +114,7 @@ function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
 }
 
 /* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
+const BACK=14;
 function locate(text){
   const O=words(text);
   if(O.length<4)return null;
@@ -136,7 +137,13 @@ function locate(text){
   const distinct=new Set(hs.map(h=>h[0])).size;
   if(distinct<4)return null;
   hs.sort((x,y)=>x[1]-y[1]);
-  const first=AY[hs[0][1]],last=AY[hs[hs.length-1][1]];
+  // البداية: أول كلمة مطابقة ممكن تكون بعد أول آية بالصفحة (السطر الأول غالبًا مقروء ضعيف)،
+  // فنرجع للخلف بعدد الكلمات المقروءة قبلها (بحد أقصى) ونكرر آية بدل ما نفوّت آية
+  const h0=hs[0],g0=AY[h0[1]];
+  let sp=Math.max(0,h0[1]-Math.min(h0[0],BACK));
+  let first=AY[sp];
+  if(AYAHS[first][0]!==AYAHS[g0][0])first=AY[hs[0][1]]-(AYAHS[g0][1]-1); // لا نتجاوز بداية السورة
+  const last=AY[hs[hs.length-1][1]];
   return {first,last,score:bs,matched:distinct,total:O.length};
 }
 
