@@ -6,6 +6,7 @@ self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(k=>Promise.
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET') return;
   const u=new URL(r.url); if(u.origin!==location.origin) return;
+  if(u.searchParams.has('chk')) return;      // فحص النسخة: يمر مباشرة بدون تخزين (لا ننزّل الصفحة كاملة)
   const isData=/\/quran\.json$/.test(u.pathname);
   const isPage=r.mode==='navigate'||/\/(voice|test_f\d+)\.html$/.test(u.pathname);
   if(!isPage&&!isData) return;              // كل شيء آخر يمر كما هو
