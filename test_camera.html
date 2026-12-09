@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.10 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.11 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -77,7 +77,7 @@ const skel=w=>w.replace(/ا/g,'');
 function words(s){return norm(s).split(/\s+/).map(skel).filter(w=>w.length>=2)}
 
 /* ---------- تحميل نص القرآن ---------- */
-let W=[],AY=[],AYAHS=[],SURAH=[],MAP=new Map(),KEYS=[];
+let AYAHS=[],SURAH=[];
 async function loadQuran(){
   let data=null;
   try{data=JSON.parse(localStorage.getItem('qcam_quran')||'null')}catch(e){}
@@ -96,59 +96,53 @@ async function loadQuran(){
     try{localStorage.setItem('qcam_quran',JSON.stringify(data))}catch(e){}
   }
   SURAH=data.s; AYAHS=data.a;
-  AYAHS.forEach((a,gi)=>{for(const w of words(a[2])){W.push(w);AY.push(gi)}});
-  W.forEach((w,p)=>{let l=MAP.get(w);if(!l)MAP.set(w,l=[]);l.push(p)});
-  KEYS=[...MAP.keys()];
+  buildGram();
 }
 
-/* ---------- مسافة التعديل (للكلمات اللي قراءتها فيها خطأ بسيط) ---------- */
-function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
-  if(Math.abs(a.length-b.length)>1)return false;
-  let i=0,j=0,e=0;
-  while(i<a.length&&j<b.length){
-    if(a[i]===b[j]){i++;j++;continue}
-    if(++e>1)return false;
-    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
-  }
-  return e+(a.length-i)+(b.length-j)<=1;
+/* ---------- المطابقة بالمقاطع الحرفية (٤ حروف متتالية) ----------
+   النص المقروء مشوّه ومقطّع، فنطابق على مقاطع من ٤ حروف بدل الكلمات الكاملة، وكل مقطع يصوّت لموضعه في القرآن */
+const GK=4,GB=120;
+let GC='',GOFF=[],GSTART=null,GPOS=null;
+const GMAP=new Map();
+function gnorm(s){
+  return s.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647')
+    .replace(/\u0624/g,'\u0648').replace(/\u0626/g,'\u064A').replace(/[^\u0621-\u064A]/g,'');
 }
-
-/* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
-const BACK=8,MINW=4,MARG=0,FAST=10,FASTM=2;
+function buildGram(){
+  GC='';GOFF=[];GMAP.clear();
+  AYAHS.forEach(a=>{GOFF.push(GC.length);GC+=gnorm(a[2])});
+  for(let p=0;p+GK<=GC.length;p++){const g=GC.substr(p,GK);let l=GMAP.get(g);if(!l)GMAP.set(g,l=[]);l.push(p)}
+}
+function gayah(p){let lo=0,hi=GOFF.length-1;p=Math.max(0,Math.min(GC.length-1,p));while(lo<hi){const m=(lo+hi+1)>>1;if(GOFF[m]<=p)lo=m;else hi=m-1}return lo}
 function locate(text){
-  const O=words(text);
-  if(O.length<4)return null;
-  const votes=new Map(),hits=new Map();
-  O.forEach((w,i)=>{
-    let ps=MAP.get(w);
-    if(!ps&&w.length>=4){ps=[];for(const k of KEYS){if(ed1(w,k)){ps=ps.concat(MAP.get(k));if(ps.length>400)break}}}
-    if(!ps||!ps.length||ps.length>800)return;
-    const wt=1/Math.sqrt(ps.length);
-    for(const p of ps){
-      const b=Math.round((p-i)/6);
-      votes.set(b,(votes.get(b)||0)+wt);
-      let h=hits.get(b);if(!h)hits.set(b,h=[]);h.push([i,p]);
+  const lines=text.split('\n').map(gnorm).filter(l=>l.length>=GK);
+  const votes=new Map(),hits=new Map();let pos=0,tot=0;
+  for(const l of lines){
+    for(let i=0;i+GK<=l.length;i++){
+      tot++;
+      const ps=GMAP.get(l.substr(i,GK));
+      if(!ps||ps.length>60)continue;
+      const w=1/Math.sqrt(ps.length);
+      for(const p of ps){
+        const b=Math.round((p-(pos+i))/GB);
+        votes.set(b,(votes.get(b)||0)+w);
+        let h=hits.get(b);if(!h)hits.set(b,h=[]);h.push(p);
+      }
     }
-  });
+    pos+=l.length;
+  }
+  if(tot<20)return null;
+  const sc=b=>(votes.get(b)||0)+(votes.get(b-1)||0)+(votes.get(b+1)||0);
   let best=null,bs=0;
-  for(const [b,v] of votes){const s=v+(votes.get(b-1)||0)*.7+(votes.get(b+1)||0)*.7;if(s>bs){bs=s;best=b}}
+  for(const b of votes.keys()){const s=sc(b);if(s>bs){bs=s;best=b}}
   if(best===null)return null;
-  const hs=[...(hits.get(best-1)||[]),...(hits.get(best)||[]),...(hits.get(best+1)||[])];
-  const distinct=new Set(hs.map(h=>h[0])).size;
-  if(distinct<MINW)return null;
-  // لازم يتفوق الموضع الأفضل بوضوح على أي موضع بعيد ثاني، وإلا هو تخمين
-  let s2=0;for(const [b,v] of votes){if(Math.abs(b-best)>3&&v>s2)s2=v}
-  if(s2>0&&bs<MARG*s2)return null;
-  const margin=s2>0?bs/s2:99;
-  hs.sort((x,y)=>x[1]-y[1]);
-  // البداية: أول كلمة مطابقة ممكن تكون بعد أول آية بالصفحة (السطر الأول غالبًا مقروء ضعيف)،
-  // فنرجع للخلف بعدد الكلمات المقروءة قبلها (بحد أقصى) ونكرر آية بدل ما نفوّت آية
-  const h0=hs[0],g0=AY[h0[1]];
-  let sp=Math.max(0,h0[1]-Math.min(h0[0],BACK));
-  let first=AY[sp];
-  if(AYAHS[first][0]!==AYAHS[g0][0])first=AY[hs[0][1]]-(AYAHS[g0][1]-1); // لا نتجاوز بداية السورة
-  const last=AY[hs[hs.length-1][1]];
-  return {first,last,score:bs,matched:distinct,total:O.length,margin};
+  let s2=0;for(const b of votes.keys()){if(Math.abs(b-best)>4){const s=sc(b);if(s>s2)s2=s}}
+  const ps=[...(hits.get(best-1)||[]),...(hits.get(best)||[]),...(hits.get(best+1)||[])].sort((x,y)=>x-y);
+  if(ps.length<4)return null;
+  const lo=ps[Math.floor(ps.length*.1)],hi=ps[Math.floor(ps.length*.9)];
+  const first=gayah(lo-60),last=gayah(hi);
+  return {first,last,score:Math.round(bs*10)/10,margin:Math.round(bs/(s2||1)*100)/100,matched:Math.round(bs*10)/10,total:tot};
 }
 
 /* ---------- OCR ---------- */
@@ -177,13 +171,14 @@ async function readOnce(c){
   const t0=performance.now();
   const {data}=await w.recognize(c);
   const r=locate(data.text);
-  LOG.push({ver:'0.10',ms:Math.round(performance.now()-t0),words:data.text.split(/\s+/).length,text:data.text.slice(0,700),res:r&&{s:AYAHS[r.first][0],a:AYAHS[r.first][1],m:r.matched,t:r.total,mg:Math.round(r.margin*100)/100}});
+  LOG.push({ver:'0.11',ms:Math.round(performance.now()-t0),words:data.text.split(/\s+/).length,text:data.text.slice(0,700),res:r&&{s:AYAHS[r.first][0],a:AYAHS[r.first][1],sc:r.score,mg:r.margin}});
   if(LOG.length>40)LOG.shift();
-  dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`${r.matched}/${r.total} كلمة · ${nameOf(r.first)} ${AYAHS[r.first][1]}`:'لا تطابق'));
+  dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`قوة ${r.score} · تفوّق ${r.margin} · ${nameOf(r.first)} ${AYAHS[r.first][1]}`:'لا تطابق'));
   return r;
 }
 // اتفاق قراءتين مستقلتين: نفس السورة والبداية متقاربة
-function agree(a,b){return a&&b&&AYAHS[a.first][0]===AYAHS[b.first][0]&&Math.abs(a.first-b.first)<=10}
+const STRONG=4,STRONGM=1.6,WEAK=1.7,WEAKM=1.15;
+function agree(a,b){return a&&b&&AYAHS[a.first][0]===AYAHS[b.first][0]&&Math.abs(a.first-b.first)<=40}
 // نقرأ بعدة طرق (تباين وقص مختلف) وما نعلن إلا إذا اتفقت قراءتان
 let hasResult=false;
 async function scanConfirm(getCanvas,maxTries=4,quiet=false){
@@ -197,8 +192,8 @@ async function scanConfirm(getCanvas,maxTries=4,quiet=false){
       const r=await readOnce(getCanvas(i));
       st(`قرأت في ${Math.round((performance.now()-t0)/100)/10} ثانية`);
       // مسار سريع: قراءة واحدة قوية تكفي؛ الضعيفة بس تحتاج تأكيد من قراءة ثانية
-      if(r&&r.matched>=FAST&&r.margin>=FASTM){showResult(r);return r}
-      if(r){
+      if(r&&r.score>=STRONG&&r.margin>=STRONGM){showResult(r);return r}
+      if(r&&r.score>=WEAK&&r.margin>=WEAKM){
         const m=got.find(g=>agree(g,r));
         if(m){const best=m.matched>=r.matched?m:r;best.first=Math.min(m.first,r.first);showResult(best);return best}
         got.push(r);
@@ -218,7 +213,7 @@ function showResult(r){
   cur=r.first;
   const a=AYAHS[r.first],b=AYAHS[r.last];
   const range=a[0]===b[0]?`الآيات ${a[1]}–${b[1]}`:`من الآية ${a[1]}`;
-  $('result').innerHTML=`${nameOf(r.first)} · ${range}<small>دقة المطابقة: ${r.matched} من ${r.total} كلمة</small>`;
+  $('result').innerHTML=`${nameOf(r.first)} · ${range}<small>قوة المطابقة: ${r.score} · تفوّق ${r.margin}×</small>`;
   status('تم التعرف ✓');
   $('bPlay').disabled=false;
   beep();
