@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.04 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.05 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -114,7 +114,7 @@ function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
 }
 
 /* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
-const BACK=8;
+const BACK=8,MINW=7,MARG=1.5;
 function locate(text){
   const O=words(text);
   if(O.length<4)return null;
@@ -135,7 +135,10 @@ function locate(text){
   if(best===null)return null;
   const hs=[...(hits.get(best-1)||[]),...(hits.get(best)||[]),...(hits.get(best+1)||[])];
   const distinct=new Set(hs.map(h=>h[0])).size;
-  if(distinct<4)return null;
+  if(distinct<MINW)return null;
+  // لازم يتفوق الموضع الأفضل بوضوح على أي موضع بعيد ثاني، وإلا هو تخمين
+  let s2=0;for(const [b,v] of votes){if(Math.abs(b-best)>3&&v>s2)s2=v}
+  if(s2>0&&bs<MARG*s2)return null;
   hs.sort((x,y)=>x[1]-y[1]);
   // البداية: أول كلمة مطابقة ممكن تكون بعد أول آية بالصفحة (السطر الأول غالبًا مقروء ضعيف)،
   // فنرجع للخلف بعدد الكلمات المقروءة قبلها (بحد أقصى) ونكرر آية بدل ما نفوّت آية
