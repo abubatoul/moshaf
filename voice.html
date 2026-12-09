@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.68';
+const VER='1.69';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -712,7 +712,7 @@ async function handle(t,inGap){
       if(p.off){ if(!SLEEP.at){ show('لا يوجد مؤقت.'); await sleepSay('لا يوجد مؤقت.'); return ''; } sleepSet(0); show('تم إلغاء المؤقت.'); await sleepSay('تم إلغاء المؤقت.'); AUTORES=true; return ''; }
       if(p.q){ if(!SLEEP.at){ await sleepSay('لا يوجد مؤقت.'); return ''; } let r=sleepLeft()||1; if(r>=120) r=Math.round(r/60)*60; const m='باقي على المؤقت '+spokenT(r)+'.'; await sleepSay(m); AUTORES=true; return ''; }
       if(p.ask||p.bad){ await sleepSay(p.bad?'أطول مدة للمؤقت أربع ساعات.':'حدد المدة، مثل: أوقف بعد نصف ساعة.'); return ''; }
-      sleepSet(p.m); await sleepSay('تم ضبط المؤقت على '+spokenT(p.m*60)+'.'); AUTORES=true; return ''; }
+      sleepSet(p.m); await sleepSay('تم ضبط المؤقت على '+spokenT(p.m*60)+'.'); if(!inGap && !resumeOnTap && !INMULTI){ playFrom(surah,(isFull()&&!FULLTM[rec])?1:ayah); return 'stop'; } AUTORES=true; return ''; }
     case 'chgRec': PICKRES=resumeOnTap; try{ pkOpen('r'); }catch(e){} show('قل اسم القارئ، أو اختره من القائمة'); await say('قل اسم القارئ.'); return '';
     case 'chgSur': PICKRES=resumeOnTap; try{ pkOpen('s'); }catch(e){} show('قل اسم السورة، أو اخترها من القائمة'); await say('قل اسم السورة.'); return '';
     case 'who': await say('القارئ '+rname()+'، وأنت في سورة '+NAMES[surah-1]); AUTORES=true; return '';
@@ -755,7 +755,7 @@ async function handle(t,inGap){
 let sessId=0;
 const CLOSE_MSG='أُغلق الاستماع. اضغط الشاشة للتحدث من جديد.';
 function closeTone(){ return new Promise(res=>{ try{ if(!actx){ res(); return; } const t0=actx.currentTime; [[660,0],[440,.2],[300,.4]].forEach(([f,d])=>{ const o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f; g.gain.setValueAtTime(0.25,t0+d); g.gain.linearRampToValueAtTime(0,t0+d+.17); o.connect(g); g.connect(actx.destination); o.start(t0+d); o.stop(t0+d+.18); }); setTimeout(res,750); }catch(e){ res(); } }); }
-const SETC=['txt','gap','btns','mark','who','where'];
+const SETC=['txt','gap','btns','mark','who','where','sleep']; let INMULTI=false;
 function splitCmds(t){
   const w=String(t||'').trim().split(/\s+/), bad=c=>c==='none'||c==='unknown';
   for(let i=1;i<w.length;i++){
@@ -775,8 +775,8 @@ async function handleMulti(t){
   const parts=mergeRS(splitCmds(t)); if(parts.length<2) return handle(parts[0]||t,false);
   parts.sort((x,y)=>(SETC.indexOf(parse(y).c)>=0?1:0)-(SETC.indexOf(parse(x).c)>=0?1:0));
   let out='';
-  $('bigT').textContent='جاري التنفيذ';
-  for(let k=0;k<parts.length;k++){ QUIET=(k<parts.length-1); try{ const r=await handle(parts[k],false); if(r==='stop') out='stop'; } finally{ QUIET=false; } }
+  $('bigT').textContent='جاري التنفيذ'; INMULTI=true;
+  try{ for(let k=0;k<parts.length;k++){ QUIET=(k<parts.length-1); try{ const r=await handle(parts[k],false); if(r==='stop') out='stop'; } finally{ QUIET=false; } } } finally{ INMULTI=false; }
   return out;
 }
 // ===== إحصاءات القرآن (المرحلة الأولى) =====
