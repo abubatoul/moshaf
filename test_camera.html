@@ -27,7 +27,7 @@
 </head>
 <body>
 <h1>📷 اقرأ من المصحف بالكاميرا</h1>
-<div class="ver">صفحة تجربة · v0.03 · 2026-12-09</div>
+<div class="ver">صفحة تجربة · v0.04 · 2026-12-09</div>
 
 <div class="cam"><video id="v" playsinline muted autoplay></video></div>
 
@@ -114,7 +114,7 @@ function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
 }
 
 /* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
-const BACK=14;
+const BACK=8;
 function locate(text){
   const O=words(text);
   if(O.length<4)return null;
