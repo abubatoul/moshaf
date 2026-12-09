@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تجربة الكاميرا – قرآنك الصوتي</title>
+<style>
+  :root{--tq:#0e8f8a;--tq2:#e6f6f5;--ink:#1d2b2b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"SF Arabic","Geeza Pro",Tahoma,sans-serif;background:#f7fafa;color:var(--ink);padding:12px 12px 40px}
+  h1{font-size:20px;margin:4px 0 2px;color:var(--tq)}
+  .ver{font-size:12px;color:#789;margin-bottom:10px}
+  .cam{position:relative;width:100%;aspect-ratio:3/4;background:#dde;border-radius:16px;overflow:hidden}
+  video{width:100%;height:100%;object-fit:cover;display:block}
+  .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button,label.btn,select{font:inherit;font-size:18px;border:0;border-radius:14px;padding:14px 12px;background:var(--tq);color:#fff;flex:1;text-align:center;cursor:pointer}
+  button.sec,label.btn.sec,select{background:var(--tq2);color:var(--tq)}
+  button:disabled{opacity:.5}
+  #status{margin-top:12px;font-size:17px;min-height:26px}
+  #result{margin-top:10px;padding:16px;border-radius:16px;background:#fff;border:2px solid var(--tq2);font-size:22px;font-weight:700;text-align:center;min-height:60px}
+  #result small{display:block;font-size:15px;font-weight:400;color:#567;margin-top:6px}
+  details{margin-top:14px;font-size:14px;color:#456}
+  pre{white-space:pre-wrap;background:#fff;padding:8px;border-radius:8px;max-height:200px;overflow:auto}
+  .sw{display:flex;align-items:center;gap:8px;font-size:17px;margin-top:10px}
+  .sw input{width:24px;height:24px}
+</style>
+</head>
+<body>
+<h1>📷 اقرأ من المصحف بالكاميرا</h1>
+<div class="ver">صفحة تجربة · v0.02 · 2026-12-09</div>
+
+<div class="cam"><video id="v" playsinline muted autoplay></video></div>
+
+<div class="row">
+  <button id="bStart">تشغيل الكاميرا</button>
+  <button id="bSnap" disabled>التقط واقرأ</button>
+</div>
+<div class="row">
+  <label class="btn sec">📸 صوّر صفحة بدقة عالية<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+</div>
+<label class="sw"><input type="checkbox" id="auto"> مسح تلقائي (يكرر الالتقاط إلى أن يتعرّف على الصفحة)</label>
+
+<div id="status" aria-live="polite">جاري تجهيز نص المصحف…</div>
+<div id="result" aria-live="assertive">—</div>
+
+<div class="row">
+  <select id="reciter">
+    <option value="Ali_Jaber_64kbps">علي جابر</option>
+    <option value="Hani_Rifai_192kbps">هاني الرفاعي</option>
+    <option value="Muhammad_Jibreel_128kbps">محمد جبريل</option>
+    <option value="Muhammad_Ayyoub_128kbps">محمد أيوب</option>
+    <option value="Alafasy_128kbps">مشاري العفاسي</option>
+  </select>
+</div>
+<div class="row">
+  <button id="bPlay" disabled>▶︎ شغّل التلاوة</button>
+  <button id="bStop" class="sec" disabled>■ إيقاف</button>
+</div>
+
+<details><summary>تفاصيل للمطوّر (النص المقروء)</summary><pre id="dbg"></pre></details>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const status=t=>{$('status').textContent=t};
+const dbg=t=>{$('dbg').textContent=t};
+
+/* ---------- تطبيع النص: نحذف التشكيل ونوحّد الحروف ثم نحذف الألف (لتقريب الرسم العثماني من الإملائي) ---------- */
+function norm(s){
+  return s
+    .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'') // تشكيل وعلامات وقف وتطويل
+    .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+    .replace(/[^ء-ي\s]/g,' ');
+}
+const skel=w=>w.replace(/ا/g,'');
+function words(s){return norm(s).split(/\s+/).map(skel).filter(w=>w.length>=2)}
+
+/* ---------- تحميل نص القرآن ---------- */
+let W=[],AY=[],AYAHS=[],SURAH=[],MAP=new Map(),KEYS=[];
+async function loadQuran(){
+  let data=null;
+  try{data=JSON.parse(localStorage.getItem('qcam_quran')||'null')}catch(e){}
+  if(!data){
+    const r=await fetch('https://api.alquran.cloud/v1/quran/quran-simple-clean');
+    const j=await r.json();
+    data={s:[],a:[]};
+    j.data.surahs.forEach(su=>{
+      data.s.push(su.name);
+      su.ayahs.forEach(a=>{
+        let t=a.text;
+        if(su.number!==1&&a.numberInSurah===1) t=t.replace(/^بسم الله الرحمن الرحيم\s*/,'');
+        data.a.push([su.number,a.numberInSurah,t]);
+      });
+    });
+    try{localStorage.setItem('qcam_quran',JSON.stringify(data))}catch(e){}
+  }
+  SURAH=data.s; AYAHS=data.a;
+  AYAHS.forEach((a,gi)=>{for(const w of words(a[2])){W.push(w);AY.push(gi)}});
+  W.forEach((w,p)=>{let l=MAP.get(w);if(!l)MAP.set(w,l=[]);l.push(p)});
+  KEYS=[...MAP.keys()];
+}
+
+/* ---------- مسافة التعديل (للكلمات اللي قراءتها فيها خطأ بسيط) ---------- */
+function ed1(a,b){ // هل الفرق حرف واحد أو أقل؟
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,e=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;continue}
+    if(++e>1)return false;
+    if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}
+  }
+  return e+(a.length-i)+(b.length-j)<=1;
+}
+
+/* ---------- المطابقة: كل كلمة مقروءة تصوّت لموضعها في المصحف، والموضع اللي تتراكم عليه الأصوات هو الصفحة ---------- */
+function locate(text){
+  const O=words(text);
+  if(O.length<4)return null;
+  const votes=new Map(),hits=new Map();
+  O.forEach((w,i)=>{
+    let ps=MAP.get(w);
+    if(!ps&&w.length>=4){ps=[];for(const k of KEYS){if(ed1(w,k)){ps=ps.concat(MAP.get(k));if(ps.length>400)break}}}
+    if(!ps||!ps.length||ps.length>800)return;
+    const wt=1/Math.sqrt(ps.length);
+    for(const p of ps){
+      const b=Math.round((p-i)/6);
+      votes.set(b,(votes.get(b)||0)+wt);
+      let h=hits.get(b);if(!h)hits.set(b,h=[]);h.push([i,p]);
+    }
+  });
+  let best=null,bs=0;
+  for(const [b,v] of votes){const s=v+(votes.get(b-1)||0)*.7+(votes.get(b+1)||0)*.7;if(s>bs){bs=s;best=b}}
+  if(best===null)return null;
+  const hs=[...(hits.get(best-1)||[]),...(hits.get(best)||[]),...(hits.get(best+1)||[])];
+  const distinct=new Set(hs.map(h=>h[0])).size;
+  if(distinct<4)return null;
+  hs.sort((x,y)=>x[1]-y[1]);
+  const first=AY[hs[0][1]],last=AY[hs[hs.length-1][1]];
+  return {first,last,score:bs,matched:distinct,total:O.length};
+}
+
+/* ---------- OCR ---------- */
+let worker=null;
+async function getWorker(){
+  if(!worker){status('جاري تحميل قارئ النصوص (أول مرة فقط)…');worker=await Tesseract.createWorker('ara')}
+  return worker;
+}
+function frameToCanvas(src,w,h){
+  const scale=Math.min(1,1600/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=w*scale;c.height=h*scale;
+  const x=c.getContext('2d');x.filter='grayscale(1) contrast(1.3)';x.drawImage(src,0,0,c.width,c.height);
+  return c;
+}
+let busy=false;
+async function readCanvas(c){
+  if(busy)return null;busy=true;
+  try{
+    const w=await getWorker();
+    status('أقرأ الصفحة…');
+    const t0=performance.now();
+    const {data}=await w.recognize(c);
+    const r=locate(data.text);
+    dbg(data.text+'\n\n— '+Math.round(performance.now()-t0)+'ms · '+(r?`${r.matched}/${r.total} كلمة`:'لا تطابق'));
+    if(r)showResult(r);else status('ما قدرت أتعرف على الصفحة، قرّب الجوال وثبّته وخلّ الإضاءة أقوى.');
+    return r;
+  }catch(e){status('خطأ: '+e.message);return null}
+  finally{busy=false}
+}
+
+/* ---------- النتيجة والنطق ---------- */
+let cur=-1;
+const nameOf=gi=>SURAH[AYAHS[gi][0]-1];
+function showResult(r){
+  cur=r.first;
+  const a=AYAHS[r.first],b=AYAHS[r.last];
+  const range=a[0]===b[0]?`الآيات ${a[1]}–${b[1]}`:`من الآية ${a[1]}`;
+  $('result').innerHTML=`${nameOf(r.first)} · ${range}<small>دقة المطابقة: ${r.matched} من ${r.total} كلمة</small>`;
+  status('تم التعرف ✓');
+  $('bPlay').disabled=false;
+  beep();
+  say(`${nameOf(r.first)}، الآية ${a[1]}`);
+  if(navigator.vibrate)navigator.vibrate(150);
+}
+let actx=null;
+function unlockA(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function beep(){try{unlockA();if(!actx)return;const t0=actx.currentTime+.02;[[880,0],[1175,.16]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.linearRampToValueAtTime(.25,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.14);o.connect(g);g.connect(actx.destination);o.start(t0+d);o.stop(t0+d+.16)})}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- التلاوة من everyayah ---------- */
+const audio=new Audio();
+const pad=n=>String(n).padStart(3,'0');
+function playAyah(gi){
+  if(gi<0||gi>=AYAHS.length)return;
+  cur=gi;const [s,a]=AYAHS[gi];
+  audio.src=`https://everyayah.com/data/${$('reciter').value}/${pad(s)}${pad(a)}.mp3`;
+  audio.play();
+  $('result').innerHTML=`${nameOf(gi)} · الآية ${a}<small>تلاوة مستمرة</small>`;
+  $('bStop').disabled=false;
+}
+audio.onended=()=>playAyah(cur+1);
+$('bPlay').onclick=()=>{speechSynthesis.cancel();playAyah(cur)};
+$('bStop').onclick=()=>{audio.pause()};
+
+/* ---------- الكاميرا ---------- */
+const v=$('v');let autoTimer=null;
+$('bStart').onclick=async()=>{
+  unlockA();
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1440}},audio:false});
+    v.srcObject=st;await v.play();
+    $('bSnap').disabled=false;$('bStart').textContent='الكاميرا شغالة ✓';
+    getWorker().then(()=>status('جاهز، وجّه الكاميرا على الصفحة'));
+  }catch(e){status('ما قدرت أشغل الكاميرا: '+e.message)}
+};
+$('bSnap').onclick=()=>{unlockA();readCanvas(frameToCanvas(v,v.videoWidth,v.videoHeight))};
+$('auto').onchange=e=>{
+  unlockA();clearInterval(autoTimer);
+  if(e.target.checked){
+    autoTimer=setInterval(async()=>{
+      if(busy||!v.videoWidth)return;
+      const r=await readCanvas(frameToCanvas(v,v.videoWidth,v.videoHeight));
+      if(r){$('auto').checked=false;clearInterval(autoTimer)}
+    },1500);
+  }
+};
+$('file').addEventListener('click',unlockA);
+$('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();
+  img.onload=()=>readCanvas(frameToCanvas(img,img.naturalWidth,img.naturalHeight));
+  img.src=URL.createObjectURL(f);
+};
+
+loadQuran().then(()=>status('المصحف جاهز ✓ شغّل الكاميرا')).catch(e=>status('ما قدرت أحمّل نص المصحف: '+e.message));
+</script>
+</body>
+</html>
