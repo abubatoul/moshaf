@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.75';
+const VER='1.78';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -617,6 +617,7 @@ function speedCmd(q,W){
 function parse(t){
   { const T0=String(t||'').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00a0]/g,''); if(/^[\s،,٬‚﹐，､]+$/.test(T0) && /[،,٬‚﹐，､]/.test(T0)) return {c:'gap',on:null}; } // الإملاء يكتب «فاصلة» على شكل ،
   let q=egy(norm(t)); if(!q) return {c:'none'};
+  q=q.replace(/(^| )(كمل|اكمل|تابع|واصل)( \2)+(?= |$)/g,'$1$2'); // تكرار «كمل كمل» من التعرف الصوتي
   { const sp=parseSleep(q); if(sp) return sp; }
   if(/(^| )كميل( |$)/.test(q) && q.split(' ').length<=5) return /(^| )(احذف|امسح|الغ|الغي)( |$)/.test(q)?{c:'kumdel'}:/(^| )(غير|بدل|غيري|بدّل|اختار|اختر)( |$)/.test(q)?{c:'kumpick'}:{c:'kum'};
   if(/(^| )(ال)?كامير[اه]( |$)/.test(q) && q.split(' ').length<=5) return /(^| )(اغلق|اقفل|سكر|وقف|الغ|الغي|قف|اطفي)( |$)/.test(q)?{c:'camoff'}:{c:'cam'};
@@ -681,12 +682,15 @@ function parse(t){
   if(/(وين|اين|فين) (وقفت|وصلت|وصلنا|وقفنا|اخر|توقفت|توقفنا|وصلت)|مكان (الوقوف|وقوفي)|موضع (الوقوف|وقوفي)|اخر موضع|وين وصلنا|(وقفت|وصلت|وصلنا|وقفنا|كنت|كنا) (وين|فين|اين)|فين وصلنا/.test(q)) return {c:'where'};
   if(/(ارجع|اذهب|روح|انتقل|كمل|اكمل|شغل|اقرا|ابدا|وديني|وصلني|هات|ودي).*(العلامه|للعلامه|علامتي|المحفوظ|للمحفوظ)|^(العلامه|علامتي)$/.test(q)) return {c:'gomark'};
   if(/^(احفظ|علم|علمها|علمه|سجل|سجلها)( (المكان|هنا|الموضع|العلامه|الايه|مكاني|موضعي))?$/.test(q) || /^(ضع|حط|سوي|اضف|اعمل|عمل|سجل) علامه( جديده)?( هنا)?$/.test(q) || /^علامه جديده( هنا)?$/.test(q) || /^(احفظ|علم) (هذا|هذه) ?(المكان|الموضع)?$/.test(q)) return {c:'mark'};
-  { const V='(?:(?:روح|اذهب|انتقل|وديني|ودي|وصلني|هات|افتح|اقرا|ابدا|ابدا من|شغل|كمل|اكمل|كمل من|استمع|اسمع|رح|روحلي)\\s+)?', P='(?:(?:الي|على|عند|من|في)\\s+)?';
-    const ra=new RegExp('^'+V+P+'(?:ل?الايه|ل?ايه)\\s+(?:رقم\\s+)?(.+?)(?:\\s+(?:من\\s+|في\\s+)?(?:ال)?سوره\\s+(.+))?$');
+  { const V='(?:(?:روح|اذهب|انتقل|وديني|ودي|وصلني|هات|افتح|اقرا|ابدا|ابدا من|شغل|كمل|اكمل|كمل من|استمع|اسمع|رح|روحلي|حط|حطلي|حطها|عطني|اعطني|عطيني|اعطيني|جيب|جبلي|ابي|ابغي|ابغى|اريد|ورني|وريني|خلني اسمع|خلني اقرا|سمعني|سمعنا|ذهب|الي|ل)\\s+)?', P='(?:(?:الي|على|عند|من|في)\\s+)?';
+    const ORD={'الاول':1,'الاولي':1,'الاوله':1,'الثاني':2,'الثانيه':2,'الثالث':3,'الثالثه':3,'الرابع':4,'الرابعه':4,'الخامس':5,'الخامسه':5,'السادس':6,'السادسه':6,'السابع':7,'السابعه':7,'الثامن':8,'الثامنه':8,'التاسع':9,'التاسعه':9,'العاشر':10,'العاشره':10};
+    let qa=q.replace(/(^| )(الحادي|الحاديه|الثاني|الثانيه|الثالث|الثالثه|الرابع|الرابعه|الخامس|الخامسه|السادس|السادسه|السابع|السابعه|الثامن|الثامنه|التاسع|التاسعه) عشر(?:ه)?(?= |$)/g,(m,a,b)=>a+(10+({'الحادي':1,'الحاديه':1}[b]||ORD[b]||0)));
+    qa=qa.replace(/(^| )(الاول|الاولي|الاوله|الثاني|الثانيه|الثالث|الثالثه|الرابع|الرابعه|الخامس|الخامسه|السادس|السادسه|السابع|السابعه|الثامن|الثامنه|التاسع|التاسعه|العاشر|العاشره)(?= |$)/g,(m,a,b)=>/(^| )(ال)?(ايه|اية)/.test(qa)?a+ORD[b]:m);
+    const ra=new RegExp('^'+V+P+'(?:ل?الايه|للايه|ل?ايه)\\s+(?:رقم\\s+)?(.+?)(?:\\s+(?:من\\s+|في\\s+)?(?:ال)?سوره\\s+(.+))?$');
     const rb=new RegExp('^'+V+'(?:(?:في|الي|على|ل|من)\\s+)?(?:ال)?سوره\\s+(.+?)\\s+(?:ل?الايه|ل?ايه)\\s+(?:رقم\\s+)?(.+)$');
     let mm;
     if((mm=q.match(rb))){ const sn=findSurah(mm[1]), n=numWords(mm[2]); if(sn&&n) return {c:'ayah',n,s:sn}; }
-    if((mm=q.match(ra))){ const n=numWords(mm[1]); if(n){ const o={c:'ayah',n}; if(mm[2]){ const sn=findSurah(mm[2]); if(sn) o.s=sn; else return {c:'unknown',q}; } return o; } } }
+    if((mm=qa.match(ra))){ const n=numWords(mm[1]); if(n){ const o={c:'ayah',n}; if(mm[2]){ const sn=findSurah(mm[2]); if(sn) o.s=sn; else return {c:'unknown',q}; } return o; } } }
   if(q==='كمل' && !playing) return {c:'play'};
   if(/^(ما|ما هو|ما هي|شنو|وش|ايش|شو|مين|من)? ?(هو )?(اسم )?(هذا )?(ال)?قاري( (ال)?(حالي|الان|هذا))?$/.test(q) && /(اسم|^ما|^شنو|^وش|^ايش|^شو|^مين|^من)/.test(q)) return {c:'who'};
   if(/^(من|مين) (الذي|اللي|الي) (يقرا|بيقرا|يقرا الان)$/.test(q)) return {c:'who'};
@@ -753,7 +757,7 @@ async function handle(t,inGap){
       case 'time': { const m=timeText(); show(m); await say(m); AUTORES=true; return ''; }
     case 'dlq': { const sn=p.n||surah; const mine=DLS.has(rec+'|'+sn); let m; if(mine) m='نعم، سورة '+NAMES[sn-1]+' محمّلة بصوت '+rname()+'.'; else { const o=[...DLS].find(k=>+k.split('|')[1]===sn&&REC[k.split('|')[0]]); m=o?'سورة '+NAMES[sn-1]+' غير محمّلة بصوت '+rname()+'، لكنها محمّلة بصوت '+REC[o.split('|')[0]][0].split('·')[0].trim()+'.':'لا، سورة '+NAMES[sn-1]+' غير محمّلة. قل: حمّل سورة '+NAMES[sn-1]+'.'; } show(m); await say(m); AUTORES=true; return ''; }
     case 'dllist': { const m=dlListText(); show(m); await say(m); AUTORES=true; return ''; }
-    case 'play': playFrom(surah,ayah); return 'stop';
+    case 'play': if(window.kumLast&&!p.quran){ try{ kumPlay(); }catch(e){ playFrom(surah,ayah); } return 'stop'; } playFrom(surah,ayah); return 'stop';
     case 'asrch': { const hits=await searchAyahs(p.w,p.s); SRES={list:hits,i:0,w:p.raw,auto:true}; const nmS=p.s?(' في سورة '+NAMES[p.s-1]):''; if(!hits.length){ await say('لم أجد كلمة «'+p.raw+'»'+nmS+' في نص المصحف بهذا الشكل.'); return ''; } srOverlay(); await say(ayAr(hits.length)+' فيها كلمة «'+p.raw+'»'+nmS+'.'); if(!(isFull() && !FULLTM[rec])){ const h=hits[0]; surah=h.s; save(); prefetch(h.s,h.a); playFrom(h.s,h.a); return 'stop'; } return ''; }
     case 'sback': { if(!SRES.list.length){ await say('لا توجد نتائج بحث حالية.'); return ''; } srOverlay(); return ''; }
     case 'sres': { if(!SRES.list.length){ await say('لا توجد نتائج بحث حالية.'); return ''; } const ni=SRES.i+p.d; if(ni<0||ni>=SRES.list.length){ await say(ni<0?'هذه أول نتيجة.':'هذه آخر نتيجة.'); return ''; } SRES.i=ni; SRES.auto=true; const h=SRES.list[ni]; show('النتيجة '+(ni+1)+' من '+SRES.list.length+': سورة '+NAMES[h.s-1]+'، آية '+h.a); if(isFull() && !FULLTM[rec]) return ''; surah=h.s; save(); prefetch(h.s,h.a); playFrom(h.s,h.a); return 'stop'; }
@@ -1206,7 +1210,10 @@ try{ Object.assign(CLIPMAP,{"تم إلغاء المؤقت.":140,"لا يوجد �
       await audioP.play();
     }catch(e){ active=false; await msg('تعذر تشغيل الملف. اضغط الشاشة وحاول مرة أخرى.'); }
   }
-  window.kumPlay=()=>play(false); window.kumPick=askFile;
+  window.kumLast=false;
+  const opf=playFrom; playFrom=function(){ window.kumLast=false; return opf.apply(this,arguments); };
+  const opr=parse; parse=function(t){ const r=opr.apply(this,arguments); try{ if(r&&r.c==='play'&&/(قرآن|قران|قراء|تلاو|سور)/.test(String(t))) r.quran=true; }catch(e){} return r; };
+  window.kumPlay=()=>{ window.kumLast=true; return play(false); }; window.kumPick=askFile;
   window.kumDel=async()=>{ pause(); try{ await delF(); sp(0); }catch(e){} await msg('تم حذف الملف من الجهاز.'); };
 })();
 </script>
