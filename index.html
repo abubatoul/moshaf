@@ -426,15 +426,7 @@ function showLoadError(j,ts,ta){
   const b=document.createElement('button'); b.type='button'; b.className='retry'; b.textContent='إعادة المحاولة'; b.addEventListener('click',()=>render(j,ts,ta));
   const w=document.createElement('div'); w.style.textAlign='center'; w.appendChild(b); box.append(p,w);
 }
-async function render(j, targetSurah, targetAyah){
-  const my=++renderSeq; loadingJuz=true;
-  const box=$('text');
-  if (!juz[j]) box.textContent='جاري تحميل الجزء '+ar(j)+'…';
-  try{ await loadJuz(j); }
-  catch(e){ if(my===renderSeq){ loadingJuz=false; stop(); showLoadError(j,targetSurah,targetAyah); } return; }
-  if (my!==renderSeq) return;
-  cur = j;
-  box.textContent='';
+function buildFrag(j){
   const frag=document.createDocumentFragment();
   let para=null;
   for (const [s,a,t0] of juz[j]){
@@ -461,6 +453,19 @@ async function render(j, targetSurah, targetAyah){
     para.appendChild(v); para.appendChild(document.createTextNode(' '));
     if (s===1 && a===1){ para.className='para1'; para=document.createElement('div'); frag.appendChild(para); }
   }
+  return frag;
+}
+let lo=0, hi=0, extBusy=false;
+async function render(j, targetSurah, targetAyah){
+  const my=++renderSeq; loadingJuz=true;
+  const box=$('text');
+  if (!juz[j]) box.textContent='جاري تحميل الجزء '+ar(j)+'…';
+  try{ await loadJuz(j); }
+  catch(e){ if(my===renderSeq){ loadingJuz=false; stop(); showLoadError(j,targetSurah,targetAyah); } return; }
+  if (my!==renderSeq) return;
+  cur = j;
+  box.textContent='';
+  const frag=buildFrag(j); lo=hi=j;
   box.appendChild(frag);
   juzSel.value=j;
   const first=juz[j][0];
@@ -515,7 +520,7 @@ function frame(t){
   window.scrollTo(0,pos);
   const max=document.documentElement.scrollHeight-window.innerHeight;
   if (pos>=max-2){
-    if (cur<30){ render(cur+1); last=performance.now(); }
+    if (hi<30){ appendJuz().then(()=>{ last=performance.now(); }); last=performance.now(); }
     else { stop(); return; }
   }
   raf=requestAnimationFrame(frame);
@@ -545,8 +550,8 @@ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==
 // ---- التنقل ----
 juzSel.addEventListener('change',()=>{ stop(); rememberBack(); render(+juzSel.value); });
 surahSel.addEventListener('change',()=>{ stop(); rememberBack(); const s=+surahSel.value; render(surahJuz[s], s); });
-$('prev').addEventListener('click',()=>{ stop(); if(cur>1) render(cur-1); });
-$('next').addEventListener('click',()=>{ stop(); if(cur<30) render(cur+1); });
+$('prev').addEventListener('click',()=>{ stop(); if(cur>1){ rememberBack(); render(cur-1); } });
+$('next').addEventListener('click',()=>{ stop(); if(cur<30){ rememberBack(); render(cur+1); } });
 
 // ---- الخط والمظهر ----
 let fs=store.get('fs',2);
@@ -710,11 +715,39 @@ $('se').addEventListener('click',openSheet);
 $('qx').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{ if(e.key==='Escape' && !sheet.hidden) closeSheet(); });
 
+
+async function appendJuz(){
+  if (extBusy||loadingJuz||hi>=30) return; extBusy=true;
+  try{ const n=hi+1; await loadJuz(n); if(hi+1!==n) return; $('text').appendChild(buildFrag(n)); hi=n; }catch(e){} finally{ extBusy=false; }
+}
+async function prependJuz(){
+  if (extBusy||loadingJuz||lo<=1) return; extBusy=true;
+  try{ const n=lo-1; await loadJuz(n); if(lo-1!==n) return;
+    const h0=document.documentElement.scrollHeight, y0=window.scrollY;
+    $('text').insertBefore(buildFrag(n),$('text').firstChild); lo=n;
+    window.scrollTo(0,y0+(document.documentElement.scrollHeight-h0)); pos=window.scrollY; scheduleGuide();
+  }catch(e){} finally{ extBusy=false; }
+}
+function syncCurJuz(){
+  if (loadingJuz) return;
+  const v=curVerse(); if(!v) return; const j=ayahJuz[v.dataset.s+':'+v.dataset.a];
+  if (j && j!==cur){ cur=j; juzSel.value=j; $('juzTitle').textContent='الجزء '+ar(j)+' · '+ar(juz[j].length)+' آية';
+    $('prev').disabled=j===1; $('next').disabled=j===30; store.set('juz',j); }
+}
+addEventListener('scroll',()=>{
+  if (loadingJuz) return;
+  const H=document.documentElement.scrollHeight;
+  if (window.scrollY<900 && lo>1) prependJuz();
+  if (H-window.scrollY-innerHeight<2500 && hi<30) appendJuz();
+  syncCurJuz();
+},{passive:true});
+
 // ---- رجوع إلى الموضع السابق بعد القفز ----
 let backV=null;
 function curVerse(){ const l=versesAtLine(Math.round(innerHeight*0.38)); return l[0]||verseAt(Math.round(innerHeight*0.38)); }
-function rememberBack(){
-  const v=curVerse(); if(!v) return;
+function rememberBackEnd(){ const all=$('text').querySelectorAll('.v'); const v=all[all.length-1]; if(v) rememberBack(v); }
+function rememberBack(v0){
+  const v=v0||curVerse(); if(!v) return;
   backV={s:+v.dataset.s,a:+v.dataset.a};
   $('backGo').textContent='↩ رجوع إلى سورة '+names[backV.s]+' · آية '+ar(backV.a);
   $('backChip').hidden=false;
@@ -843,7 +876,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫٠٥ · ١٧/١١/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫٠٧ · ١١/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
@@ -1539,8 +1572,8 @@ async function apStep(dir){
   try{
     let all=apVerses(), i=apV?all.indexOf(apV):-1, t=all[i+dir];
     if (!t){
-      if (dir>0 && cur<30){ await render(cur+1); }
-      else if (dir<0 && cur>1){ await render(cur-1); }
+      if (dir>0 && cur<30){ rememberBackEnd(); await render(cur+1); }
+      else if (dir<0 && cur>1){ rememberBack(); await render(cur-1); }
       else { apStop(); if(dir>0) toast('اكتمل المصحف'); return; }
       for (let k=0;k<60;k++){ all=apVerses(); if(all.length) break; await new Promise(r=>setTimeout(r,100)); }
       t=dir>0?all[0]:all[all.length-1];
