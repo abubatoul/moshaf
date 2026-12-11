@@ -732,7 +732,7 @@ function sjPlay(){
 function sjStop(){try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}try{au.pause();au.currentTime=0}catch(e){}}
 $('wTest').onclick=()=>{const s=saj;saj=1;const w=W(),on=w.on,wh=w.sjWhich;w.on=1;w.sjWhich='all';sjPlay();w.on=on;w.sjWhich=wh;saj=s};
 $('wStop').onclick=sjStop;
-$('wCk').onclick=()=>{W().on=W().on?0:1;save();render()};
+$('wCk').onclick=()=>{W().on=W().on?0:1;save();render();if(W().on){renderWirdForm();loadFileName();open('shWird')}};
 
 function fitWp(){
   const wp=$('wp'); if(wp.hidden)return;
