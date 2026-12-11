@@ -432,6 +432,8 @@ body.focus .bnav,body.praying .bnav,body.armed .bnav{display:none}
 #navBack[hidden]{display:none}
 body.focus{padding-bottom:calc(env(safe-area-inset-bottom) / 2)!important}
 body.focus .wh{display:none}
+body.focus:not(.stand) .arch{min-height:calc(100vh - 150px)}
+body.focus:not(.stand) .pad{margin-top:8px}
 body.focus .wp{margin-top:2px}
 </style>
 <nav class="bnav" id="bnav">
@@ -758,9 +760,9 @@ function renderWird(){
   document.body.classList.remove('stand');
   document.body.classList.toggle('praying',saj>0&&!finished&&!$('pgPray').hidden);
   const wOn=S.mode!=='fixed'&&!!W().on;
-  document.body.classList.toggle('focus',wOn&&(saj>0||started)&&!finished);
-  const canStart=wOn&&saj===0&&!started;
-  $('bStart').hidden=!(canStart&&S.mode==='open'); $('bNew').hidden=!$('bStart').hidden;
+  document.body.classList.toggle('focus',(started||wOn&&saj>0)&&!finished);
+  const canStart=saj===0&&!started&&!finished;
+  $('bStart').hidden=!(canStart&&S.mode!=='goal'); $('bNew').hidden=!$('bStart').hidden;
   $('bStart2').hidden=!(canStart&&S.mode==='goal'); $('gUnit').hidden=!$('bStart2').hidden;
   const w=W(); $('wCk').setAttribute('aria-checked',w.on?'true':'false'); $('bWird').classList.toggle('on',!!w.on);
   document.querySelector('.wline').hidden=S.mode==='fixed';
