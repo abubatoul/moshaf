@@ -223,7 +223,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 35</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 37</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -248,6 +248,7 @@ body.stand .med>svg.oct{display:none}
 .wrow{display:flex;gap:8px;align-items:center;padding:8px 0}
 .wrow select{flex:1;font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:0;border-radius:12px;min-height:44px;padding:0 10px}
 .wrow input{width:70px;font:inherit;font-size:18px;font-weight:700;text-align:center;color:var(--ink);background:var(--chip);border:0;border-radius:12px;min-height:44px}
+.wct{display:block;width:100%;box-sizing:border-box;min-height:84px;margin:0 0 6px;padding:10px 12px;font:inherit;font-size:17px;line-height:1.7;color:var(--ink);background:var(--chip);border:0;border-radius:12px;resize:vertical}
 .wrow .lb{font-size:14px;color:var(--mute);white-space:nowrap}
 .wg{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px}
 .wg h3{margin:0 0 4px;font-size:16px}
@@ -287,7 +288,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 35</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 37</p>
 </div></div>
 </div>
 
@@ -705,7 +706,7 @@ function render(){
   $('of').textContent=S.mode==='fixed'?('من '+S.target):S.mode==='open'?'عدّ مفتوح':'';
   $('done').classList.toggle('show',finished);
   $('doneT').textContent=tsh;
-  $('tsh').textContent=tsh; $('tsh').hidden=!tsh||finished; $('tshE').hidden=!tsh||finished;  $('hint').hidden=!!tsh;
+  $('tsh').textContent=tsh; $('tsh').hidden=!tsh||finished; $('tshE').hidden=!tsh||finished;  $('hint').hidden=!!tsh; $('hint').textContent=S.mode==='fixed'&&!started&&saj===0&&!document.body.classList.contains('armed')?'اختر الصلاة ليبدأ العدّ':'ضع الجوال على السجادة، وكل لمسة بالجبهة = سجدة';
   // stats
   const cc=C(), G=+cc.goal||1, D=+cc.days||0;
   const tot=total(), now=Date.now(), dn=dayNo(now);
@@ -733,7 +734,7 @@ function render(){
 
 // ---- controls
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();reset();setArmed(false)});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.target=+b.dataset.t;save();reset();setArmed(true)});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.target=+b.dataset.t;save();reset();setArmed(true);$('bStart').onclick()});
 function setArmed(v){document.body.classList.toggle('armed',v);$('navBack').hidden=!v}
 $('navBack').onclick=()=>setArmed(false);
 $('bUndo').onclick=undo;
@@ -755,7 +756,7 @@ for(const id of ['gIn','manN','cGoal','cDays'])$(id).addEventListener('input',e=
 $('gIn').addEventListener('change',()=>{const v=Math.floor(+$('gIn').value);if(v>0){C().goal=v;save();putCfg()}render()});
 $('gIn').addEventListener('input',()=>{const v=Math.floor(+toEn($('gIn').value));if(v>0){C().goal=v;save();render()}});
 $('gIn').addEventListener('blur',()=>{putCfg();render()});
-$('bNew').onclick=reset;
+$('bNew').onclick=()=>{if(S.mode==='fixed')setArmed(false);reset()};
 $('bStart').onclick=$('bStart2').onclick=$('bStart3').onclick=()=>{started=true;wake();window.scrollTo(0,0);render();setTimeout(()=>{window.scrollTo(0,0);fitWp()},50)};
 $('bAdd').onclick=()=>{const r=rk();if(r>0){addToLog(r);tone(880,.2);reset()}};
 
@@ -806,19 +807,21 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const W0={on:0,same:1,g:[[{s:112,n:1},{s:0,n:1}],[{s:97,n:1},{s:0,n:1}]],sjMode:'none',sjWhich:'all',sjText:''};
 if(!S.wird||!Array.isArray(S.wird.g))S.wird=JSON.parse(JSON.stringify(W0));
 const W=()=>S.wird;
-const qName=k=>(Q[k][2]?'':'سورة ')+Q[k][0];
-const surOpts=sel=>'<option value="0">— بدون —</option>'+[...Object.keys(Q).filter(k=>isNaN(k)),...Object.keys(Q).filter(k=>!isNaN(k))].map(k=>`<option value="${k}"${String(k)===String(sel)?' selected':''}>${qName(k)}</option>`).join('');
+const qName=k=>k==='custom'?'قراءة مخصوصة':(Q[k][2]?'':'سورة ')+Q[k][0];
+const hasRead=it=>it.s==='custom'?!!(it.t||'').trim():!!Q[it.s];
+const surOpts=sel=>'<option value="0">— بدون —</option>'+`<option value="custom"${sel==='custom'?' selected':''}>سورة أو آية مخصوصة ✎</option>`+[...Object.keys(Q).filter(k=>isNaN(k)),...Object.keys(Q).filter(k=>!isNaN(k))].map(k=>`<option value="${k}"${String(k)===String(sel)?' selected':''}>${qName(k)}</option>`).join('');
 function renderWirdForm(){
   const w=W(), groups=w.same?[0]:[0,1];
   $('wOn').value=w.on;$('wSame').value=w.same;$('wSjMode').value=w.sjMode;$('wSjWhich').value=w.sjWhich;$('wSjText').value=w.sjText;
   $('wGroups').innerHTML=groups.map(gi=>`<div class="wg"><h3>${w.same?'قراءة كل ركعة':(gi?'الركعة الثانية':'الركعة الأولى')}</h3>`+
-    w.g[gi].map((it,ii)=>`<div class="wrow"><select data-g="${gi}" data-i="${ii}" data-k="s">${surOpts(it.s)}</select><span class="lb">عدد</span><input data-g="${gi}" data-i="${ii}" data-k="n" type="text" inputmode="numeric" value="${+it.n||1}"></div>`).join('')+'</div>').join('');
+    w.g[gi].map((it,ii)=>`<div class="wrow"><select data-g="${gi}" data-i="${ii}" data-k="s">${surOpts(it.s)}</select><span class="lb">عدد</span><input data-g="${gi}" data-i="${ii}" data-k="n" type="text" inputmode="numeric" value="${+it.n||1}"></div>`+(it.s==='custom'?`<textarea class="wct" data-g="${gi}" data-i="${ii}" data-k="t" placeholder="اكتب السورة أو الآية هنا">${esc(it.t||'')}</textarea>`:'')).join('')+'</div>').join('');
   $('wFileBox').hidden=w.sjMode!=='file'; $('wSjWhich').closest('.f').hidden=w.sjMode==='none';
   {const n=$('wWhichNote'),t={after:'سجدة للدعاء بعد التشهد والتسليم في كل ركعتين، ولا تُحسب من الركعات.',end:'سجدة للدعاء بعد أن تصلّي في الجلسة العدد المطلوب في «محدد»، ولا تُحسب من الركعات. لا تعمل في «مفتوح».'}[w.sjWhich];n.hidden=!t||w.sjMode==='none';n.textContent=t||''}
 }
 $('wGroups').addEventListener('change',e=>{const el=e.target;if(!el.dataset.k)return;const it=W().g[+el.dataset.g][+el.dataset.i];
-  if(el.dataset.k==='s')it.s=isNaN(el.value)?el.value:+el.value;else{const v=Math.max(1,Math.min(999,+toEnW(el.value)||1));it.n=v;el.value=v}save();render()});
-$('wGroups').addEventListener('input',e=>{if(e.target.dataset.k==='n'){const v=toEnW(e.target.value);if(v!==e.target.value)e.target.value=v}});
+  if(el.dataset.k==='t')return;
+  if(el.dataset.k==='s'){it.s=isNaN(el.value)?el.value:+el.value;save();renderWirdForm();render();if(it.s==='custom'){const t=$('wGroups').querySelector(`textarea[data-g="${el.dataset.g}"][data-i="${el.dataset.i}"]`);t&&t.focus()}return}else{const v=Math.max(1,Math.min(999,+toEnW(el.value)||1));it.n=v;el.value=v}save();render()});
+$('wGroups').addEventListener('input',e=>{if(e.target.dataset.k==='t'){W().g[+e.target.dataset.g][+e.target.dataset.i].t=e.target.value;save();render();return}if(e.target.dataset.k==='n'){const v=toEnW(e.target.value);if(v!==e.target.value)e.target.value=v}});
 const toEnW=v=>v.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-0x660).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-0x6F0).replace(/[^0-9]/g,'');
 for(const [id,k,num] of [['wOn','on',1],['wSame','same',1],['wSjMode','sjMode',0],['wSjWhich','sjWhich',0]])
   $(id).addEventListener('change',()=>{W()[k]=num?+$(id).value:$(id).value;save();renderWirdForm();render()});
@@ -879,17 +882,17 @@ function renderWird(){
   const wOn=S.mode!=='fixed'&&!!W().on;
   document.body.classList.toggle('focus',(started||wOn&&saj>0)&&!finished);
   const canStart=saj===0&&!started&&!finished;
-  $('bStart').hidden=!(canStart&&S.mode==='fixed'); $('bStart3').hidden=!(canStart&&S.mode==='open'); $('bNew').hidden=!$('bStart').hidden;
+  $('bStart').hidden=true; $('bStart3').hidden=!(canStart&&S.mode==='open'); $('bNew').hidden=canStart&&S.mode==='fixed';
   $('bStart2').hidden=!(canStart&&S.mode==='goal'); $('gUnit').hidden=!$('bStart2').hidden;
   const w=W(); $('wCk').setAttribute('aria-checked',w.on?'true':'false'); $('bWird').classList.toggle('on',!!w.on);
   document.querySelector('.wline').hidden=S.mode==='fixed';
   const wp=$('wp'); const show=w.on&&S.mode!=='fixed';
   const standing=saj%2===0&&!finished&&!wpHold;
   if(!show||!standing){wp.hidden=true;return}
-  const next=rk()+1, gi=w.same?0:((next-1)%2), items=w.g[gi].filter(it=>Q[it.s]);
+  const next=rk()+1, gi=w.same?0:((next-1)%2), items=w.g[gi].filter(hasRead);
   if(!items.length&&!(w.sjMode!=='none'&&w.sjText.trim())){wp.hidden=true;return}
   wp.hidden=false; wp.classList.toggle('one',items.length===1); document.body.classList.add('stand');
-  wp.innerHTML=(items.length?`<div class="wh">قراءة الركعة ${next}</div>`:'')+items.map(it=>`<div class="sc"><div class="top"><span class="x">×${it.n}</span><span class="nm">${qName(it.s)}</span></div><div class="tx">${Q[it.s][1].map((a,i)=>esc(a)+' <i>﴿'+arN(Q[it.s][2]?Q[it.s][2][i]:i+1)+'﴾</i>').join(' ')}</div></div>`).join('')+
+  wp.innerHTML=(items.length?`<div class="wh">قراءة الركعة ${next}</div>`:'')+items.map(it=>`<div class="sc"><div class="top"><span class="x">×${it.n}</span><span class="nm">${qName(it.s)}</span></div><div class="tx">${it.s==='custom'?esc(it.t.trim()).replace(/\n/g,'<br>'):Q[it.s][1].map((a,i)=>esc(a)+' <i>﴿'+arN(Q[it.s][2]?Q[it.s][2][i]:i+1)+'﴾</i>').join(' ')}</div></div>`).join('')+
     (w.sjMode!=='none'&&w.sjText.trim()?`<div class="dua"><b>دعاء السجود</b>${esc(w.sjText).replace(/\n/g,'<br>')}</div>`:'');
   if(document.body.classList.contains('focus'))window.scrollTo(0,0);
   fitWp();
