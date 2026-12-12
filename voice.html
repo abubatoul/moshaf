@@ -95,7 +95,7 @@ const COUNTS=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,
 const REC={afasy:['مشاري العفاسي','Alafasy_128kbps'],aj:['أحمد العجمي','ahmed_ibn_ali_al_ajamy_128kbps'],bm:['عبدالباسط عبدالصمد · مرتل','Abdul_Basit_Murattal_192kbps'],bj:['عبدالباسط عبدالصمد · مجوّد','Abdul_Basit_Mujawwad_128kbps'],hs:['محمود الحصري','Husary_128kbps'],mn:['محمد صديق المنشاوي · مرتل','Minshawy_Murattal_128kbps'],mnj:['محمد صديق المنشاوي · مجوّد','Minshawy_Mujawwad_192kbps'],bn:['محمود علي البنا','mahmoud_ali_al_banna_32kbps'],tb:['محمد الطبلاوي','Mohammad_al_Tablaway_128kbps'],mq:['ماهر المعيقلي','MaherAlMuaiqly128kbps'],ds:['ياسر الدوسري','Yasser_Ad-Dussary_128kbps'],qt:['ناصر القطامي','Nasser_Alqatami_128kbps'],sd:['عبدالرحمن السديس','Abdurrahmaan_As-Sudais_192kbps'],sh:['سعود الشريم','Saood_ash-Shuraym_128kbps'],gm:['سعد الغامدي','Ghamadi_40kbps'],hd:['علي الحذيفي','Hudhaify_128kbps'],kr:['كريم منصوري','Karim_Mansoori_40kbps'],bs:['عبدالله بصفر','Abdullah_Basfar_192kbps'],bd:['صلاح البدير','Salah_Al_Budair_128kbps'],sr:['أبو بكر الشاطري','Abu_Bakr_Ash-Shaatree_128kbps'],ja:['علي جابر','Ali_Jaber_64kbps'],hr:['هاني الرفاعي','Hani_Rifai_192kbps'],mj:['محمد جبريل','Muhammad_Jibreel_128kbps'],my:['محمد أيوب','Muhammad_Ayyoub_128kbps'],pk:['بيشه وا الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/',[],268],rk:['رعد الكردي · سورة كاملة','','https://cdn.mp3quran.net/audio/raad-kurdi/r1/',[],221],az:['مصطفى العزاوي · سورة كاملة','','https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/'],ak:['عامر الكاظمي · سورة كاملة','','https://media.way2quran.com/amer-al-kazemi/hafs-an-asim/'],kh:['الحافظ خليل إسماعيل · سورة كاملة','','https://media.way2quran.com/al-hafiz-khalil-ismail/hafs-an-asim/',[],0,1],mt:['ميثم التمار · سورة كاملة','','https://archive.org/download/alfirdnbv54446i67656534323543544563432433_gmail_019_201801/']};
 // ====== قرآنك الصوتي: ملف منفصل لا يمس التطبيق الأساسي ======
 const $=id=>document.getElementById(id);
-const VER='1.80';
+const VER='1.84';
 $('ver').textContent=VER; $('ver2').textContent=VER;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const LS='mqv_'; const lsGet=(k,d)=>{ try{ const v=localStorage.getItem(LS+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }; const lsSet=(k,v)=>{ try{ localStorage.setItem(LS+k,JSON.stringify(v)); }catch(e){} };
@@ -122,6 +122,8 @@ function composeParts(t){ let m; const nm=s=>{ const i=NAMES.indexOf(s); return 
   const num=n=>{ n=+n; if(n<=299){ const ids=numIds(n); return ids?ids.map(i=>['N',i]):null; } if(n>10999||!CL.X) return null; const o=[]; const xs=i=>CL.X[i]?['X',i]:null; const rem=(r,w)=>{ if(r<1) return []; if(r<=19) return [['N',w?29+r:r]]; const u=r%10,t=r-u,tid=t/10-2; if(u===0) return [['N',w?49+tid:20+tid]]; return [['N',w?29+u:u],['N',49+tid]]; }; const th=Math.floor(n/1000), rm=n%1000; let any=false; if(th>=1){ const k=th===1?59:th===2?60:60+th-2; const c=xs(k); if(!c) return null; o.push(c); any=true; } const h=Math.floor(rm/100), r=rm%100; if(h>=1){ if(h===1) o.push(any&&CL.X[69]?['X',69]:['N',28]); else if(h===2) o.push(any&&CL.X[70]?['X',70]:['N',29]); else { const c=xs(52+h-3); if(!c) return null; o.push(c); } } o.push(...rem(r,any||h>0)); return o; };
   const parts=(...a)=>{ const o=[]; for(const x of a){ if(!x) return null; if(Array.isArray(x[0])) o.push(...x); else o.push(x); } return o; };
   const rn=s=>{ const a=String(s).split(' · '); const o=[]; if(!CL.R[a[0]]) return null; o.push(['R',a[0]]); if(a[1]){ const k={'مرتل':13,'مجوّد':14,'سورة كاملة':15}[a[1]]; if(!k) return null; o.push(['T',k]); } return o; };
+  if(m=t.match(/^سورة (.+) فيها (آية واحدة|آيتان|(\d+) آيات|(\d+) آية)\.$/)){ const n=m[2]==='آية واحدة'?1:m[2]==='آيتان'?2:+(m[3]||m[4]); const X=i=>(CL.X&&CL.X[i])?['X',i]:null; const tail=n===1?parts(X(33)):n===2?parts(X(34)):(()=>{ const nn=num(n); return nn?parts(nn,X(n<=10?35:32)):null; })(); return parts(['T',8],nm(m[1]),X(31),tail); }
+  if(m=t.match(/^سورة (.+) فيها (\d+) كلمة بحسب نص المصحف في التطبيق\.$/)){ const n=+m[2]; const X=i=>(CL.X&&CL.X[i])?['X',i]:null; return parts(['T',8],nm(m[1]),X(31),num(n),X(n<=10?37:36),X(29)); }
   if(m=t.match(/^سورة (.+)، آية (\d+)\.$/)) return parts(['T',8],nm(m[1]),['T',2],num(m[2]));
   if(m=t.match(/^سورة (.+)\.$/)) return parts(['T',8],nm(m[1]));
   if(m=t.match(/^وقفت عند سورة (.+)، آية (\d+)\. قل: اكمل القراءة، لتكمل من هنا\.$/)) return parts(['T',1],nm(m[1]),['T',2],num(m[2]),['T',3]);
@@ -623,6 +625,7 @@ function parse(t){
   q=q.replace(/(^| )(كمل|اكمل|تابع|واصل)( \2)+(?= |$)/g,'$1$2'); // تكرار «كمل كمل» من التعرف الصوتي
   { const sp=parseSleep(q); if(sp) return sp; }
   if(!KUM_ON && /^(فعل|شغل|فتح|افتح|اظهر) (ميزه |امر )?كميل$/.test(q)){ try{ localStorage.setItem('kumon','1'); }catch(e){} KUM_ON=true; return {c:'kumon'}; }
+  if(/(رقم|ترتيب|رقمها|رقمه|اي سوره|اي ايه|وين)/.test(q) && q.split(' ').length<=7){ for(const nd of NAMED){ if(nd[0].test(q)) return {c:'ayainfo',s:nd[1],n:nd[2],lb:nd[3]}; } }
   if(KUM_ON && /(^| )كميل( |$)/.test(q) && q.split(' ').length<=5) return /(^| )(احذف|امسح|الغ|الغي)( |$)/.test(q)?{c:'kumdel'}:/(^| )(غير|بدل|غيري|بدّل|اختار|اختر)( |$)/.test(q)?{c:'kumpick'}:{c:'kum'};
   if(/(^| )(ال)?كامير[اه]( |$)/.test(q) && q.split(' ').length<=5) return /(^| )(اغلق|اقفل|سكر|وقف|الغ|الغي|قف|اطفي)( |$)/.test(q)?{c:'camoff'}:{c:'cam'};
   if(/^(?:(?:ارجع|رجوع|ارجعني|عد|افتح|اعرض|اظهر|وريني|اطلع)(?: الى| الي)? ?)?(?:لل|ال|ل)?نتايج(?: (?:ال)?بحث)?$/.test(q)||/^(?:ارجع|رجوع|عود)(?: الي| الى| ل)? ?(?:ال)?(?:بحث|قايمه)$/.test(q)) return {c:'sback'};
@@ -727,6 +730,7 @@ async function handle(t,inGap){
     case 'none': if(t&&!/[ء-ي0-9٠-٩a-zA-Z]/.test(t)) show('سمعتك: '+t+' ['+Array.from(String(t)).map(c=>c.codePointAt(0).toString(16)).join(' ')+']'); return '';
     case 'stop': stopAudio(); $('bigT').textContent='اضغط للتحدث'; showPk(); say('تم الإيقاف.'); return 'stop';
     case 'cam': stopAudio(); try{ camOpen(); }catch(e){ show('تعذر فتح الكاميرا'); } return 'stop';
+    case 'ayainfo': { const m='سورة '+NAMES[p.s-1]+'، آية '+p.n+'.'; show(m,p.lb); await say(m); AUTORES=true; return ''; }
     case 'kumon': show('تم تفعيل دعاء كميل. قل: دعاء كميل.'); try{ await sleepSay('تم تفعيل دعاء كميل. قل: دعاء كميل.'); }catch(e){} return 'stop';
     case 'kum': stopAudio(); try{ kumPlay(); }catch(e){} return 'stop';
     case 'kumpick': stopAudio(); try{ kumPick(); }catch(e){} return 'stop';
@@ -854,6 +858,7 @@ async function session(){
   resumeOnTap=playing; AUTORES=false; PICKRES=false; stopAudio(); try{ speechSynthesis.cancel(); }catch(e){}
   const my=++sessId, N=6;
   for(let i=0;i<N;i++){
+    if(i>0) $('bigT').textContent='أسمعك…';
     sessListening=true; const t=await listenOnce(i>0?4000:8000,i>0); sessListening=false; if(my!==sessId) return; $('bigT').textContent=t?'جاري التنفيذ':'اضغط للتحدث';
     if(!t){ const m=errMsg(); if(m){ show(m); await say(m); return; }
       if(PICKRES && i>=1 && !playing){ PICKRES=false; try{ pkClose(); }catch(e){} show('أكمل القراءة'); playFrom(surah,(isFull()&&!FULLTM[rec])?1:ayah); return; } // لم يُختَر شيء: تُكمل القراءة
@@ -1005,7 +1010,7 @@ try{ if('serviceWorker' in navigator) window.addEventListener('load',()=>{ navig
   setTimeout(()=>{ put('/total/opens',inc); put('/days/'+d+'/opens',inc); put('/days/'+d+'/dev/'+id,true); put('/devices/'+id+'/last',now); if(isNew){ put('/devices/'+id+'/first',now); put('/total/devices',inc); } },4000);
 }catch(e){} })();
 </script>
-<script src="voice-audio.js?v=1.79"></script>
+<script src="voice-audio.js?v=1.84"></script>
 
 
 <style>
@@ -1216,5 +1221,5 @@ if(!hide&&navigator.onLine)openIntro('intro.mp4');
   window.kumDel=async()=>{ pause(); try{ await delF(); sp(0); }catch(e){} await msg('تم حذف الملف من الجهاز.'); };
 })();
 </script>
-<script>try{ if('serviceWorker' in navigator) navigator.serviceWorker.ready.then(()=>setTimeout(()=>{ ['voice-audio.js','hafs.ttf','farah.ttf','card-frame.jpg'].forEach(f=>fetch(f+'?v=1.79').catch(()=>{})); },4000)).catch(()=>{}); }catch(e){}</script>
+<script>try{ if('serviceWorker' in navigator) navigator.serviceWorker.ready.then(()=>setTimeout(()=>{ ['voice-audio.js','hafs.ttf','farah.ttf','card-frame.jpg'].forEach(f=>fetch(f+(f==='voice-audio.js'?'?v=1.84':'?v=1.79')).catch(()=>{})); },4000)).catch(()=>{}); }catch(e){}</script>
 </body></html>
