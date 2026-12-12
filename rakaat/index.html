@@ -130,6 +130,13 @@ h1{margin:0;font-size:30px;line-height:1.1}
 
 <style>
 .pad{position:relative;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:14px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.qb{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:54px;padding:6px 0 4px;border-radius:16px;background:var(--chip);color:var(--mute);font-size:11px;font-weight:700;transition:color .2s,background .2s}
+.qb[hidden]{display:none}
+.qb svg{display:block;width:34px;height:34px}
+.qb #qbA{transform-origin:20px 20px;transition:transform .25s}
+.qb.on{color:var(--ink)}
+.qb.ok{color:#fff;background:var(--acc);animation:qbBlink .8s ease-in-out infinite}
+@keyframes qbBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}50%{opacity:.45;box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 0%,transparent)}}
 .arch{position:relative;border:0;border-radius:24px;min-height:min(58vh,470px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px 0 18px;background:none;transition:background .25s}
 .arch>*{position:relative}
 .med{position:relative;width:min(72vw,290px);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:2px 0}
@@ -164,6 +171,7 @@ body.stand .med>svg.oct{display:none}
 .done.show{display:grid}
 </style>
 <section class="pad" id="pad" aria-label="منطقة السجود: المس بجبهتك">
+  <div class="qb" id="qb" hidden aria-label="اتجاه القبلة"><svg viewBox="0 0 40 40" width="40" height="40"><g id="qbA"><path d="M20 4l7 13h-4.5v15h-5V17H13z" fill="currentColor"/></g></svg><span id="qbT">القبلة</span></div>
   <div class="arch" id="arch">
     <div class="lbl">الركعة</div>
     <div class="med"><svg class="oct" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(50 50)"><path class="o1" d="M0-49 L13.9-33.6 34.6-34.6 33.6-13.9 49 0 33.6 13.9 34.6 34.6 13.9 33.6 0 49 -13.9 33.6 -34.6 34.6 -33.6 13.9 -49 0 -33.6-13.9 -34.6-34.6 -13.9-33.6Z"/><circle class="o2" r="31"/></g></svg>
@@ -223,7 +231,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 38</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 39</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -288,7 +296,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 38</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 39</p>
 </div></div>
 </div>
 
@@ -733,8 +741,8 @@ function render(){
 }
 
 // ---- controls
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();reset();setArmed(false)});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.target=+b.dataset.t;save();reset();setArmed(true);$('bStart').onclick()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();reset();setArmed(false);renderQb()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.target=+b.dataset.t;save();reset();setArmed(true);$('bStart').onclick();startOri().catch(()=>{})});
 function setArmed(v){document.body.classList.toggle('armed',v);$('navBack').hidden=!v;if(S.mode==='fixed')$('bNew').hidden=!v}
 $('navBack').onclick=()=>setArmed(false);
 $('bUndo').onclick=undo;
@@ -948,15 +956,25 @@ function renderQ(){
 $('qCity').addEventListener('change',()=>{S.qCity=+$('qCity').value;save();renderQ();renderTimes()});
 $('qDest').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;S.qDest=b.dataset.d;save();renderQ()});
 $('qZ').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if(!b)return;showPage('pgZiy');openZ(b.dataset.z)});
-function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;heading=h;$('qHint').textContent='البوصلة الحية تعمل — امسك الجوال مستوياً، والسهم يشير إلى المكان.';renderQ()}
+function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;heading=h;renderQb();$('qHint').textContent='البوصلة الحية تعمل — امسك الجوال مستوياً، والسهم يشير إلى المكان.';renderQ()}
+let oriOn=false;
+async function startOri(){if(oriOn)return;if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
+  window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);oriOn=true}
+function renderQb(){
+  const q=$('qb'); if(!q)return; const show=S.mode==='fixed'; q.hidden=!show; if(!show)return;
+  if(heading==null){q.classList.remove('on','ok');$('qbA').style.transform='';$('qbT').textContent='القبلة';return}
+  const c=QC[S.qCity]||QC[0], b=bearing(c[1],c[2],21.4225,39.8262);
+  let d=((b-heading)%360+540)%360-180;
+  $('qbA').style.transform=`rotate(${d}deg)`; q.classList.add('on'); q.classList.toggle('ok',Math.abs(d)<=8);
+  $('qbT').textContent=Math.abs(d)<=8?'صحيح':'القبلة';
+}
 $('qLive').onclick=async()=>{
   try{
-    if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw 0}
-    window.addEventListener('deviceorientationabsolute',onOri);window.addEventListener('deviceorientation',onOri);
+    await startOri();
     setTimeout(()=>{if(heading==null)$('qHint').textContent='البوصلة الحية غير متاحة هنا (تشتغل في التطبيق). وجّه أعلى الجوال إلى الشمال (ش)، والسهم يشير إلى المكان.'},2500);
   }catch(err){$('qHint').textContent='البوصلة الحية غير متاحة هنا (تشتغل في التطبيق). وجّه أعلى الجوال إلى الشمال (ش)، والسهم يشير إلى المكان.'}
 };
-renderQ();
+renderQ();renderQb();
 
 // ---- prayer times (PrayTimes-style calculation)
 const PM={kwshia:{f:18,i:14,m:0,mMin:15,mid:'j'},jafari:{f:16,i:14,m:4,mid:'j'},tehran:{f:17.7,i:14,m:4.5,mid:'j'},kuwait:{f:18,i:17.5,m:0},makkah:{f:18.5,iMin:90,m:0},mwl:{f:18,i:17,m:0}};
@@ -1090,7 +1108,7 @@ $('tReset').onclick=()=>{const b=$('tReset'),t=T();
   clearTimeout(b._t);b.classList.remove('arm');b.style.background='';b.style.color='';b.textContent='تصفير';
   if(t.m==='z'){t.st=0;t.n=0}else t.f=0;save();renderTas()};
 
-S.mode='fixed'; S.zOpen=null; showPage('pgPray');
+S.mode='fixed'; S.zOpen=null; showPage('pgPray'); renderQb();
 render();
 initDb();
 setInterval(render,60000);
