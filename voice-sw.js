@@ -7,6 +7,11 @@ self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET') return;
   const u=new URL(r.url); if(u.origin!==location.origin) return;
   if(u.searchParams.has('chk')) return;      // فحص النسخة: يمر مباشرة بدون تخزين (لا ننزّل الصفحة كاملة)
+  // ملفات ثابتة مرقّمة النسخة (?v=): من الجوال أولاً، وتنزل مرة واحدة لكل نسخة
+  if(/\/(voice-audio\.js|hafs\.ttf|farah\.ttf|card-frame\.jpg)$/.test(u.pathname)&&u.searchParams.has('v')){
+    e.respondWith((async()=>{ const c=await caches.open(C); const hit=await c.match(u.href); if(hit) return hit;
+      const res=await fetch(r); if(res&&res.ok&&res.type==='basic'){ const ks=await c.keys(); await Promise.all(ks.filter(k=>{ const x=new URL(k.url); return x.pathname===u.pathname&&x.search!==u.search; }).map(k=>c.delete(k))); c.put(u.href,res.clone()).catch(()=>{}); } return res; })());
+    return; }
   const isData=/\/quran\.json$/.test(u.pathname);
   const isPage=r.mode==='navigate'||/\/(voice|test_f\d+)\.html$/.test(u.pathname);
   if(!isPage&&!isData) return;              // كل شيء آخر يمر كما هو
