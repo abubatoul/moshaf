@@ -32,6 +32,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .wrap{max-width:520px;margin:0 auto}
 body.focus header,body.focus .verse,body.focus #tabs,body.focus #goalRow,body.focus #ctrRow,body.focus .wline,body.focus #stats,body.focus #ostats,body.focus #sync,body.focus #chips{display:none!important}
 body.stand .pad{margin-top:8px;padding:8px}
+body.duaonly .pad{margin-top:8px}
+body.duaonly .arch{padding:14px 0}
 body.stand .arch{min-height:0;padding:8px 0;flex-direction:row;flex-wrap:wrap;gap:6px 16px;border-radius:18px}
 body.stand .lbl,body.stand .hint,body.stand .of,body.stand .sj,body.stand .tshE,body.stand .tsh{display:none!important}
 body.stand .big{font-size:52px!important}
@@ -233,7 +235,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 42</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.00</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -299,7 +301,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 42</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.00</p>
 </div></div>
 </div>
 
@@ -508,7 +510,8 @@ body.armed .arch{min-height:0;padding:10px 0 8px}
 #navBack[hidden]{display:none}
 body.focus{padding-bottom:calc(env(safe-area-inset-bottom) / 2)!important}
 body.focus .wh{display:none}
-body.focus:not(.stand) .arch{min-height:calc(100vh - 150px)}
+body.focus:not(.stand):not(.duaonly) .arch{min-height:calc(100vh - 150px)}
+body.focus.duaonly .arch{min-height:calc(100vh - 150px - var(--wpH,120px))}
 body.focus:not(.stand) .pad{margin-top:8px}
 body.focus .wp{margin-top:2px}
 </style>
@@ -607,6 +610,9 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 
 // ---- log ops
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
+
+// ---- version (single source)
+const VER='1.00';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -888,7 +894,7 @@ function fitWp(){
 }
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{try{fitWp()}catch(e){}},150)});
 function renderWird(){
-  document.body.classList.remove('stand');
+  document.body.classList.remove('stand','duaonly');
   document.body.classList.toggle('praying',saj>0&&!finished&&!$('pgPray').hidden);
   const wOn=S.mode!=='fixed'&&!!W().on;
   document.body.classList.toggle('focus',(started||wOn&&saj>0)&&!finished);
@@ -902,13 +908,14 @@ function renderWird(){
   if(!show||!standing){wp.hidden=true;return}
   const next=rk()+1, gi=w.same?0:((next-1)%2), items=w.g[gi].filter(hasRead);
   if(!items.length&&!(w.sjMode!=='none'&&w.sjText.trim())){wp.hidden=true;return}
-  const wasHidden=wp.hidden; wp.hidden=false; wp.classList.toggle('one',items.length===1); document.body.classList.add('stand');
+  const wasHidden=wp.hidden; wp.hidden=false; wp.classList.toggle('one',items.length===1); document.body.classList.toggle('stand',items.length>0); document.body.classList.toggle('duaonly',!items.length);
   const html=(items.length?`<div class="wh">قراءة الركعة ${next}</div>`:'')+items.map(it=>`<div class="sc"><div class="top"><span class="x">×${it.n}</span><span class="nm">${qName(it.s)}</span></div><div class="tx">${it.s==='custom'?esc(it.t.trim()).replace(/\n/g,'<br>'):Q[it.s][1].map((a,i)=>esc(a)+' <i>﴿'+arN(Q[it.s][2]?Q[it.s][2][i]:i+1)+'﴾</i>').join(' ')}</div></div>`).join('')+
     (w.sjMode!=='none'&&w.sjText.trim()?`<div class="dua"><b>دعاء السجود</b>${esc(w.sjText).replace(/\n/g,'<br>')}</div>`:'');
   if(!wasHidden&&wp._h===html)return;
   wp._h=html; wp.innerHTML=html;
   if(document.body.classList.contains('focus'))window.scrollTo(0,0);
   fitWp();
+  document.documentElement.style.setProperty('--wpH',(wp.offsetHeight+16)+'px');
 }
 
 
