@@ -1,11 +1,4 @@
-const C='rakaat-v1.03';
-const A=['./','index.html','sujood.png','manifest.json','icon-180.png','icon-192.png','icon-512.png','fonts/naskh-400.woff','fonts/naskh-700.woff','fonts/sans-400.woff','fonts/sans-600.woff','fonts/sans-700.woff'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):0).catch(()=>{})))));self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
-// cache first (instant open), refresh the cache in the background
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
-  e.respondWith(caches.open(C).then(c=>c.match(q,{ignoreSearch:true}).then(hit=>{
-    const net=fetch(q).then(r=>{if(r&&r.ok)c.put(q,r.clone());return r});
-    if(hit){e.waitUntil(net.catch(()=>{}));return hit}
-    return net.catch(()=>q.mode==='navigate'?c.match('index.html'):Response.error());
-  })))});
+const C='rakaat-v1.00';
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','sujood.png','manifest.json','icon-180.png','icon-192.png','icon-512.png']).catch(()=>{})));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r}).catch(()=>caches.match(e.request)))});
