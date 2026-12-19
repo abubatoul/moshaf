@@ -13,8 +13,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f4f7f7">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Rakaat Naskh";src:url(fonts/naskh-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Rakaat Naskh";src:url(fonts/naskh-700.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:"Rakaat Sans";src:url(fonts/sans-400.woff) format("woff");font-weight:400;font-display:swap}
+@font-face{font-family:"Rakaat Sans";src:url(fonts/sans-600.woff) format("woff");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Rakaat Sans";src:url(fonts/sans-700.woff) format("woff");font-weight:700 900;font-display:swap}
+</style>
 <style>
 /* VOICE: هادئ، خاشع، بلا زخرفة زائدة
    IDEA: سجادة صلاة ومحراب — اللوح نفسه محراب تسجد عليه
@@ -26,7 +31,7 @@
 :root[data-theme=dark]{--bg:#0d1416;--card:#141d20;--ink:#e6eef0;--mute:#8fa1a7;--line:#25343a;--chip:#1c292e;--acc:#3cc9c4;--ok:#4fc79f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Rakaat Sans",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px)}
 button{font:inherit;color:inherit;border:0;background:var(--chip);border-radius:14px;min-height:44px;padding:0 16px;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:520px;margin:0 auto}
@@ -52,7 +57,7 @@ body.stand .actions button{min-height:40px}
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 4px}
 h1{margin:0;font-size:30px;line-height:1.1}
-.verse{font-family:Amiri,serif;font-size:18px;color:var(--mute);margin:2px 0 12px}
+.verse{font-family:"Rakaat Naskh",serif;font-size:18px;color:var(--mute);margin:2px 0 12px}
 .ic{width:44px;padding:0;display:grid;place-items:center;background:transparent;border:1.5px solid var(--line)}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--chip);padding:5px;border-radius:16px}
 .tabs button{background:transparent;font-weight:600}
@@ -123,11 +128,11 @@ h1{margin:0;font-size:30px;line-height:1.1}
 .sc .top{display:flex;align-items:center;justify-content:center;gap:12px}
 .sc .x{font-size:26px;font-weight:700;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums}
 .sc .nm{font-size:20px;font-weight:700}
-.sc .tx{font-family:Amiri,serif;font-weight:700;font-size:23px;line-height:1.8;margin-top:4px}
+.sc .tx{font-family:"Rakaat Naskh",serif;font-weight:700;font-size:23px;line-height:1.8;margin-top:4px}
 .wp.one .sc .tx{font-size:28px}
 .sc .tx i{font-style:normal;color:var(--acc);font-size:.8em}
-.dua{background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px dashed var(--ok);border-radius:18px;padding:10px 14px;text-align:center;font-family:Amiri,serif;font-size:20px;line-height:1.8}
-.dua b{display:block;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:13px;color:var(--ok)}
+.dua{background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px dashed var(--ok);border-radius:18px;padding:10px 14px;text-align:center;font-family:"Rakaat Naskh",serif;font-size:20px;line-height:1.8}
+.dua b{display:block;font-family:"Rakaat Sans",system-ui,sans-serif;font-size:13px;color:var(--ok)}
 </style>
 
 <section class="wp" id="wp" hidden></section>
@@ -136,6 +141,9 @@ h1{margin:0;font-size:30px;line-height:1.1}
 .pad{position:relative;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:14px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .qb{position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:54px;padding:6px 0 4px;border-radius:16px;background:var(--chip);color:var(--mute);font-size:11px;font-weight:700;transition:color .2s,background .2s}
 .qb[hidden]{display:none}
+.qb .qk{display:none;font-size:30px;line-height:34px;height:34px}
+.qb.ok svg{display:none}
+.qb.ok .qk{display:block}
 .qb svg{display:block;width:34px;height:34px}
 .qb #qbA{transform-origin:20px 20px;transition:transform .25s}
 .qb.on{color:var(--ink)}
@@ -175,7 +183,7 @@ body.stand .med>svg.oct{display:none}
 .done.show{display:grid}
 </style>
 <section class="pad" id="pad" aria-label="منطقة السجود: المس بجبهتك">
-  <div class="qb" id="qb" hidden aria-label="اتجاه القبلة"><svg viewBox="0 0 40 40" width="40" height="40"><g id="qbA"><path d="M20 4l7 13h-4.5v15h-5V17H13z" fill="currentColor"/></g></svg><span id="qbT">القبلة</span></div>
+  <div class="qb" id="qb" hidden aria-label="اتجاه القبلة"><svg viewBox="0 0 40 40" width="40" height="40"><g id="qbA"><path d="M20 4l7 13h-4.5v15h-5V17H13z" fill="currentColor"/></g></svg><b class="qk" aria-hidden="true">🕋</b><span id="qbT">القبلة</span></div>
   <div class="arch" id="arch">
     <div class="lbl">الركعة</div>
     <div class="med"><svg class="oct" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(50 50)"><path class="o1" d="M0-49 L13.9-33.6 34.6-34.6 33.6-13.9 49 0 33.6 13.9 34.6 34.6 13.9 33.6 0 49 -13.9 33.6 -34.6 34.6 -33.6 13.9 -49 0 -33.6-13.9 -34.6-34.6 -13.9-33.6Z"/><circle class="o2" r="31"/></g></svg>
@@ -235,7 +243,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.00</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.02</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -265,7 +273,7 @@ body.stand .med>svg.oct{display:none}
 .wrow .lb{font-size:14px;color:var(--mute);white-space:nowrap}
 .wg{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:16px}
 .wg h3{margin:0 0 4px;font-size:16px}
-#shWird textarea{width:100%;min-height:110px;font-family:Amiri,serif;font-size:19px;line-height:1.7;color:var(--ink);background:var(--chip);border:0;border-radius:12px;padding:10px;margin-top:8px}
+#shWird textarea{width:100%;min-height:110px;font-family:"Rakaat Naskh",serif;font-size:19px;line-height:1.7;color:var(--ink);background:var(--chip);border:0;border-radius:12px;padding:10px;margin-top:8px}
 .f[hidden],.wrow[hidden]{display:none}
 .fbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--chip);border:1.5px solid var(--acc);color:var(--acc);font-weight:600;font-size:15px;white-space:nowrap;cursor:pointer}
 .note{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -301,7 +309,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.00</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.02</p>
 </div></div>
 </div>
 
@@ -315,7 +323,7 @@ body.stand .med>svg.oct{display:none}
 .tz span{flex:1;max-width:110px;text-align:center;font-size:13px;color:var(--mute);border-bottom:4px solid var(--chip);padding-bottom:6px}
 .tz span.on{color:var(--ink);font-weight:700;border-color:var(--acc)}
 .tz span.ok{color:var(--ok);border-color:var(--ok)}
-.tdh{text-align:center;font-family:Amiri,serif;font-size:34px;font-weight:700;min-height:56px;margin-top:6px}
+.tdh{text-align:center;font-family:"Rakaat Naskh",serif;font-size:34px;font-weight:700;min-height:56px;margin-top:6px}
 .tbtn{position:relative;display:block;margin:10px auto 0;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;padding:0;background:var(--card);border:1px solid var(--line);box-shadow:0 10px 30px #0001;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}
 .tbtn:active{transform:scale(.97)}
 .tbtn svg{position:absolute;inset:0;width:100%;height:100%}
@@ -347,32 +355,32 @@ body.stand .med>svg.oct{display:none}
 .zpl h2{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .zpl h2::before{content:"";width:8px;height:8px;background:var(--acc);transform:rotate(45deg)}
 .zit{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;min-height:56px}
-.zit b{font-family:Amiri,serif;font-size:19px;font-weight:700;flex:1;line-height:1.5}
+.zit b{font-family:"Rakaat Naskh",serif;font-size:19px;font-weight:700;flex:1;line-height:1.5}
 .zit svg{flex:none;color:var(--acc)}
 .zrd[hidden],.zls[hidden]{display:none}
 .zbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 0;background:var(--bg)}
 .zbar .t{flex:1;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zbar button{min-width:44px;padding:0 12px}
-.zt{font-family:Amiri,serif;font-size:28px;font-weight:700;text-align:center;line-height:1.5;margin:6px 0 4px;color:var(--ink)}
-.zs{text-align:center;font-family:Amiri,serif;color:var(--mute);font-size:19px;line-height:1.6;margin-top:-2px}
-.zh{font-family:Amiri,serif;font-weight:700;color:var(--ok);text-align:center;margin:22px 0 6px;font-size:1.05em}
+.zt{font-family:"Rakaat Naskh",serif;font-size:28px;font-weight:700;text-align:center;line-height:1.5;margin:6px 0 4px;color:var(--ink)}
+.zs{text-align:center;font-family:"Rakaat Naskh",serif;color:var(--mute);font-size:19px;line-height:1.6;margin-top:-2px}
+.zh{font-family:"Rakaat Naskh",serif;font-weight:700;color:var(--ok);text-align:center;margin:22px 0 6px;font-size:1.05em}
 .zn{font-size:14px;color:var(--mute);background:var(--chip);border-radius:12px;padding:10px 14px;margin:14px 0;line-height:1.9;text-align:justify;text-align-last:start}
-.zp{font-family:Amiri,serif;line-height:2.15;margin:0 0 1em;text-align:justify;text-align-last:start;text-justify:inter-word;word-spacing:.02em}
+.zp{font-family:"Rakaat Naskh",serif;line-height:2.15;margin:0 0 1em;text-align:justify;text-align-last:start;text-justify:inter-word;word-spacing:.02em}
 .occ{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:10px 14px;min-height:52px;border-radius:16px;text-align:start;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 82%,#fff),var(--acc));box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 28%,transparent)}
 .occ[hidden]{display:none}
 .occ .oi{flex:none;width:30px;height:30px}
 .occ .ot{flex:1;line-height:1.45}
 .occ .ot small{display:block;font-size:13px;opacity:.9}
-.occ .ot b{font-family:Amiri,serif;font-size:18px}
+.occ .ot b{font-family:"Rakaat Naskh",serif;font-size:18px}
 body.focus .occ{display:none!important}
 .zoc{margin-top:16px}
 .zoc h2{font-size:15px;color:var(--mute);font-weight:600;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .zoc h2::before{content:"";width:8px;height:8px;background:var(--acc);transform:rotate(45deg)}
 .zoc .zit{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
 .zoc .zit.now{background:color-mix(in srgb,var(--acc) 10%,var(--card));border-color:var(--acc)}
-.zoc .zit small{display:block;font-family:"IBM Plex Sans Arabic",sans-serif;font-size:13px;font-weight:400;color:var(--mute)}
+.zoc .zit small{display:block;font-family:"Rakaat Sans",system-ui,sans-serif;font-size:13px;font-weight:400;color:var(--mute)}
 .zoc .zit.now small{color:var(--acc);font-weight:600}
-.zlink{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-family:Amiri,serif;font-size:18px;font-weight:700;text-align:start}
+.zlink{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:4px 0 14px;padding:10px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--acc);color:var(--acc);font-family:"Rakaat Naskh",serif;font-size:18px;font-weight:700;text-align:start}
 .zorn{text-align:center;color:var(--acc);letter-spacing:8px;margin:18px 0}
 </style>
 
@@ -458,7 +466,7 @@ body.focus .occ{display:none!important}
         <circle cx="100" cy="100" r="94" style="fill:var(--card);stroke:var(--line)" stroke-width="2"/>
         <circle cx="100" cy="100" r="80" fill="none" style="stroke:var(--line)" stroke-width="1" stroke-dasharray="1 5.2"/>
         <g id="qTicks"></g>
-        <g font-family="IBM Plex Sans Arabic,sans-serif" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--mute)">
+        <g font-family="Rakaat Sans,sans-serif" font-size="13" font-weight="700" text-anchor="middle" style="fill:var(--mute)">
           <text x="100" y="30" style="fill:#c0392b">ش</text><text x="174" y="105">ق</text><text x="100" y="180">ج</text><text x="26" y="105">غ</text>
         </g>
         <g id="qNeedle">
@@ -612,7 +620,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.00';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.02';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -625,6 +633,7 @@ function hit(){
     const a=$('arch');a.classList.add('hit');setTimeout(()=>a.classList.remove('hit'),600);tone(520,.2);buzz(40);render();return}
   duaNext=false;inDua=false;lastDua=false;
   let reachedNow=false;
+  if(S.mode==='fixed'&&saj===0&&!started){setArmed(true);started=true;wake();window.scrollTo(0,0);startOri().catch(()=>{})}
   wake(); saj++; tsh=''; sjPlay(); clearTimeout(wpT); wpHold=saj%2===0;
   const a=$('arch'), cl=saj%2===0?'hit2':'hit'; a.classList.add(cl); setTimeout(()=>a.classList.remove(cl),600);
   if(saj%2===0){
@@ -1132,6 +1141,14 @@ initDb();
 setInterval(render,60000);
 }
 </script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+<script>
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.register("sw.js").then(r=>{r.addEventListener("updatefound",()=>{const w=r.installing;if(!w||!had)return;
+  w.addEventListener("statechange",()=>{if(w.state!=="activated")return;if(document.getElementById("updBar"))return;
+   const b=document.createElement("div");b.id="updBar";b.setAttribute("role","status");
+   b.style.cssText="position:fixed;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:99;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2)";
+   b.innerHTML='<span style="flex:1">تحديث جديد جاهز</span><button style="min-height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;font-weight:700">تحديث</button>';
+   b.querySelector("button").onclick=()=>location.reload();document.body.appendChild(b)})})}).catch(()=>{})}
+</script>
 </body>
 </html>
