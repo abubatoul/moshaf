@@ -1,1 +1,1 @@
-
+Fonts in this folder are subsets of Amiri (Khaled Hosny) and IBM Plex Sans Arabic (IBM Corp.), renamed "Rakaat Naskh" and "Rakaat Sans" as required by the SIL Open Font License 1.1 for modified versions. Licenses: OFL-Amiri.txt, OFL-IBM-Plex.txt.
