@@ -114,6 +114,24 @@ h1{margin:0;font-size:30px;line-height:1.1}
 .ctrs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));color:var(--ink)}
 .ctrs button[aria-pressed=true] small{color:var(--acc)}
 .ctrs button.add{border-style:dashed;color:var(--acc)}
+.tqbtn{margin-top:14px;min-height:46px;padding:0 20px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-size:17px;font-weight:700}
+.tqbtn[hidden]{display:none}
+.tqopen{display:block;width:100%;margin-top:14px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600}
+.tqtabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px}
+.tqtabs[hidden]{display:none}
+.tqtabs button{flex:none;padding:8px 14px;border-radius:12px;border:0;background:var(--chip);color:var(--ink);font:inherit;font-weight:600}
+.tqtabs button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tqi{margin:14px 0 6px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--acc) 6%,var(--card));border:1px solid var(--line)}
+.tqi>h3{margin:0;font-size:19px;color:var(--acc)}
+.tqi>.w{margin:4px 0 8px;font-size:13px;color:var(--mute);line-height:1.6}
+.tqi h4{margin:12px 0 2px;font-size:15px;color:var(--ok)}
+.tqi .nt{margin:10px 0 2px;font-size:14px;color:var(--mute)}
+.tqi .tx{font-family:"Rakaat Naskh",serif;font-size:22px;line-height:2.05;text-align:justify;margin:6px 0}
+.tqi .tql{color:var(--mute);opacity:.75}
+.tqc{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+.tqc button{min-height:44px;min-width:110px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px}
+.tqc button.ok{background:var(--ok)}
+.tqc small{color:var(--mute)}
 .wline[hidden],.wline button[hidden]{display:none}
 .wline{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}
 .wck{width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;color:transparent}
@@ -196,7 +214,7 @@ body.stand .med>svg.oct{display:none}
     <div class="hint" id="hint">ضع الجوال على السجادة، وكل لمسة بالجبهة = سجدة</div>
   </div>
   <div class="gm" id="gm"><div style="font-size:26px">بلغت العدد المطلوب</div><div id="gmN" style="font-size:40px;line-height:1.2"></div><div style="font-size:18px;font-weight:400">تقبّل الله — العدّ مستمر</div></div>
-  <div class="done" id="done"><div><div style="font-size:72px;line-height:1.1">🧎‍♂️</div><span id="doneT" style="color:var(--acc)"></span><br>التسليم<br><span style="font-size:24px">تقبّل الله</span><br><span style="font-size:16px;color:var(--mute);font-weight:400" id="doneH">اضغط «صلاة جديدة»</span></div></div>
+  <div class="done" id="done"><div><div style="font-size:72px;line-height:1.1">🧎‍♂️</div><span id="doneT" style="color:var(--acc)"></span><br>التسليم<br><span style="font-size:24px">تقبّل الله</span><br><span style="font-size:16px;color:var(--mute);font-weight:400" id="doneH">اضغط «صلاة جديدة»</span><br><button class="tqbtn" id="tqBtn" hidden></button></div></div>
 </section>
 
 <style>
@@ -243,7 +261,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.02</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.03</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -294,6 +312,11 @@ body.stand .med>svg.oct{display:none}
     <p class="note">يبدأ الصوت عند السجود، ويتوقف عند رفع الرأس.</p>
   </div>
 </div></div>
+<div class="sheet" id="shTq"><div class="panel">
+  <div class="row"><h2 id="tqTitle">التعقيبات</h2><button data-close>إغلاق</button></div>
+  <nav class="tqtabs" id="tqTabs"></nav>
+  <div id="tqBody"></div>
+</div></div>
 <div class="sheet" id="shCtr"><div class="panel">
   <div class="row"><h2 id="cTitle">عداد جديد</h2><button data-close>إغلاق</button></div>
   <label class="f">الاسم<input id="cName" type="text" autocomplete="off" placeholder="مثلاً: هدف الشهر" style="width:170px"></label>
@@ -309,7 +332,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.02</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.03</p>
 </div></div>
 </div>
 
@@ -345,6 +368,7 @@ body.stand .med>svg.oct{display:none}
   <div class="tdone" id="tDone"></div>
   <div class="tact"><button id="tUndo">تراجع</button><button id="tReset">تصفير</button></div>
   <p class="k" id="tTot" style="text-align:center;margin-top:12px"></p>
+  <button class="tqopen" id="tqOpen">التعقيبات وأذكار الأشهر</button>
 </div>
 
 
@@ -620,7 +644,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.02';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.03';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -731,7 +755,7 @@ function render(){
   $('sj').textContent=inDua?'سجدة الدعاء':duaNext?'السجدة القادمة للدعاء':sIn===1?'السجدة الأولى':sIn===2?'السجدة الثانية':'';
   $('sj').className='sj'+(sIn===2?' s2':'');
   $('of').textContent=S.mode==='fixed'?('من '+S.target):S.mode==='open'?'عدّ مفتوح':'';
-  $('done').classList.toggle('show',finished);
+  $('done').classList.toggle('show',finished); try{renderTqBtn()}catch(e){}
   $('doneT').textContent=tsh;
   $('tsh').textContent=tsh; $('tsh').hidden=!tsh||finished; $('tshE').hidden=!tsh||finished;  $('hint').hidden=!!tsh; $('hint').textContent=S.mode==='fixed'&&!started&&saj===0&&!document.body.classList.contains('armed')?'اختر الصلاة ليبدأ العدّ':'ضع الجوال على السجادة، وكل لمسة بالجبهة = سجدة';
   // stats
@@ -1093,7 +1117,7 @@ renderHdr();renderOcc();setInterval(()=>{renderHdr();renderOcc()},20000);
 for(const id of ['tmCity','tmHadj'])$(id).addEventListener('change',renderOcc);
 for(const id of ['tmCity','tmMethod','tmIhtSel','tmHadj'])$(id).addEventListener('change',renderHdr);
 // ---- pages
-function showPage(id){for(const pg of ['pgPray','pgTas','pgZiy','pgQib','pgTim'])$(pg).hidden=pg!==id;
+function showPage(id){for(const pg of ['pgPray','pgTas','pgZiy','pgQib','pgTim'])$(pg).hidden=pg!==id;if(id==='pgTas'){try{tasAuto();renderTas()}catch(e){}}
   for(const b of document.querySelectorAll('#bnav button'))b.setAttribute('aria-current',b.dataset.p===id?'true':'false');
   S.page=id;save();window.scrollTo(0,0);if(id!=='pgPray'){document.body.classList.remove('focus','stand','praying');if(id==='pgTas')renderTas();if(id==='pgTim')renderTimes();if(id==='pgQib')renderQ()}else render()}
 $('bnav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showPage(b.dataset.p)});
@@ -1117,7 +1141,7 @@ function renderTas(){
   $('tTot').textContent=z?'':'';
 }
 function tasTap(){
-  const t=T();
+  const t=T(); t.lt=Date.now();
   if(t.m==='z'){
     if(t.st>=3)return;
     t.n++;
@@ -1134,6 +1158,47 @@ $('tReset').onclick=()=>{const b=$('tReset'),t=T();
   if(!b.classList.contains('arm')){b.classList.add('arm');b.style.background='#c0392b';b.style.color='#fff';b.textContent='اضغط مرة ثانية';clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');b.style.background='';b.style.color='';b.textContent='تصفير'},3000);return}
   clearTimeout(b._t);b.classList.remove('arm');b.style.background='';b.style.color='';b.textContent='تصفير';
   if(t.m==='z'){t.st=0;t.n=0}else t.f=0;save();renderTas()};
+
+// ---- monthly ta'qibat (from Mafatih al-Jinan, reviewed by Hamed)
+const TQ=[{"id": "rajab", "m": 7, "mn": "رجب", "t": "تعقيب شهر رجب", "when": "في كل يوم من رجب صباحاً ومساءً، وفي أعقاب الصلوات في اليوم والليلة", "parts": [{"p": ["يَا مَنْ أَرْجُوهُ لِكُلِّ خَيْرٍ، وَآمَنُ سَخَطَهُ عِنْدَ كُلِّ شَرٍّ، يَا مَنْ يُعْطِي الكَثِيرَ بِالقَلِيلِ، يَا مَنْ يُعْطِي مَنْ سَأَلَهُ، يَا مَنْ يُعْطِي مَنْ لَمْ يَسْأَلْهُ وَمَنْ لَمْ يَعْرِفْهُ، تَحَنُّناً مِنْهُ وَرَحْمَةً، أَعْطِنِي بِمَسْأَلَتِي إِيَّاكَ جَمِيعَ خَيْرِ الدُّنْيَا وَجَمِيعَ خَيْرِ الآخِرَةِ، وَاصْرِفْ عَنِّي بِمَسْأَلَتِي إِيَّاكَ جَمِيعَ شَرِّ الدُّنْيَا وَشَرِّ الآخِرَةِ، فَإِنَّهُ غَيْرُ مَنْقُوصٍ مَا أَعْطَيْتَ، وَزِدْنِي مِنْ فَضْلِكَ يَا كَرِيمُ."]}, {"note": "ثم يقبض بيده اليسرى على لحيته، ويلوذ بسبّابته اليمنى، ويقول:", "p": ["يَا ذَا الجَلَالِ وَالإِكْرَامِ، [يَا ذَا النَّعْمَاءِ وَالجُودِ]، يَا ذَا المَنِّ وَالطَّوْلِ، حَرِّمْ شَيْبَتِي عَلَى النَّارِ."]}]}, {"id": "shaban", "m": 8, "mn": "شعبان", "t": "الصلوات الشعبانية", "when": "عند كل زوال من أيام شعبان، وفي ليلة النصف منه — مرويّة عن الإمام السجاد (عليه السلام)", "parts": [{"p": ["اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، شَجَرَةِ النُّبُوَّةِ، وَمَوْضِعِ الرِّسَالَةِ، وَمُخْتَلَفِ المَلَائِكَةِ، وَمَعْدِنِ العِلْمِ، وَأَهْلِ بَيْتِ الوَحْيِ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، الفُلْكِ الجَارِيَةِ فِي اللُّجَجِ الغَامِرَةِ، يَأْمَنُ مَنْ رَكِبَهَا، وَيَغْرَقُ مَنْ تَرَكَهَا، المُتَقَدِّمُ لَهُمْ مَارِقٌ، وَالمُتَأَخِّرُ عَنْهُمْ زَاهِقٌ، وَاللَّازِمُ لَهُمْ لَاحِقٌ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، الكَهْفِ الحَصِينِ، وَغِيَاثِ المُضْطَرِّ المُسْتَكِينِ، وَمَلْجَإِ الهَارِبِينَ، وَعِصْمَةِ المُعْتَصِمِينَ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، صَلَاةً كَثِيرَةً تَكُونُ لَهُمْ رِضاً، وَلِحَقِّ مُحَمَّدٍ وَآلِ مُحَمَّدٍ أَدَاءً وَقَضَاءً، بِحَوْلٍ مِنْكَ وَقُوَّةٍ يَا رَبَّ العَالَمِينَ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، الطَّيِّبِينَ الأَبْرَارِ الأَخْيَارِ، الَّذِينَ أَوْجَبْتَ حُقُوقَهُمْ، وَفَرَضْتَ طَاعَتَهُمْ وَوِلَايَتَهُمْ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَاعْمُرْ قَلْبِي بِطَاعَتِكَ، وَلَا تُخْزِنِي بِمَعْصِيَتِكَ، وَارْزُقْنِي مُوَاسَاةَ مَنْ قَتَّرْتَ عَلَيْهِ مِنْ رِزْقِكَ بِمَا وَسَّعْتَ عَلَيَّ مِنْ فَضْلِكَ، وَنَشَرْتَ عَلَيَّ مِنْ عَدْلِكَ، وَأَحْيَيْتَنِي تَحْتَ ظِلِّكَ، وَهَذَا شَهْرُ نَبِيِّكَ سَيِّدِ رُسُلِكَ، شَعْبَانُ الَّذِي حَفَفْتَهُ مِنْكَ بِالرَّحْمَةِ وَالرِّضْوَانِ، الَّذِي كَانَ رَسُولُ اللهِ صَلَّى اللهُ عَلَيْهِ وَآلِهِ يَدْأَبُ فِي صِيَامِهِ وَقِيَامِهِ، فِي لَيَالِيهِ وَأَيَّامِهِ، بُخُوعاً لَكَ فِي إِكْرَامِهِ وَإِعْظَامِهِ، إِلَى مَحَلِّ حِمَامِهِ.", "اللَّهُمَّ فَأَعِنَّا عَلَى الاسْتِنَانِ بِسُنَّتِهِ فِيهِ، وَنَيْلِ الشَّفَاعَةِ لَدَيْهِ، اللَّهُمَّ وَاجْعَلْهُ لِي شَفِيعاً مُشَفَّعاً، وَطَرِيقاً إِلَيْكَ مَهْيَعاً، وَاجْعَلْنِي لَهُ مُتَّبِعاً، حَتَّى أَلْقَاكَ يَوْمَ القِيَامَةِ عَنِّي رَاضِياً، وَعَنْ ذُنُوبِي غَاضِياً، قَدْ أَوْجَبْتَ لِي مِنْكَ الرَّحْمَةَ وَالرِّضْوَانَ، وَأَنْزَلْتَنِي دَارَ القَرَارِ وَمَحَلَّ الأَخْيَارِ."]}]}, {"id": "ramadan", "m": 9, "mn": "رمضان", "t": "تعقيبات شهر رمضان", "when": "بعد كل فريضة، من أول الشهر إلى آخره", "parts": [{"h": "الدعاء الأول", "p": ["اللَّهُمَّ ارْزُقْنِي حَجَّ بَيْتِكَ الحَرَامِ فِي عَامِي هَذَا وَفِي كُلِّ عَامٍ، مَا أَبْقَيْتَنِي فِي يُسْرٍ مِنْكَ وَعَافِيَةٍ وَسَعَةِ رِزْقٍ، وَلَا تُخْلِنِي مِنْ تِلْكَ المَوَاقِفِ الكَرِيمَةِ، وَالمَشَاهِدِ الشَّرِيفَةِ، وَزِيَارَةِ قَبْرِ نَبِيِّكَ صَلَوَاتُكَ عَلَيْهِ وَآلِهِ، وَفِي جَمِيعِ حَوَائِجِ الدُّنْيَا وَالآخِرَةِ فَكُنْ لِي.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ فِيمَا تَقْضِي وَتُقَدِّرُ، مِنَ الأَمْرِ المَحْتُومِ فِي لَيْلَةِ القَدْرِ، مِنَ القَضَاءِ الَّذِي لَا يُرَدُّ وَلَا يُبَدَّلُ، أَنْ تَكْتُبَنِي مِنْ حُجَّاجِ بَيْتِكَ الحَرَامِ، المَبْرُورِ حَجُّهُمْ، المَشْكُورِ سَعْيُهُمْ، المَغْفُورِ ذُنُوبُهُمْ، المُكَفَّرِ عَنْهُمْ سَيِّئَاتُهُمْ، وَاجْعَلْ فِيمَا تَقْضِي وَتُقَدِّرُ، أَنْ تُطِيلَ عُمْرِي، وَتُوَسِّعَ عَلَيَّ رِزْقِي، وَتُؤَدِّيَ عَنِّي أَمَانَتِي وَدَيْنِي، آمِينَ رَبَّ العَالَمِينَ."]}, {"h": "الدعاء الثاني", "p": ["يَا عَلِيُّ يَا عَظِيمُ، يَا غَفُورُ يَا رَحِيمُ، أَنْتَ الرَّبُّ العَظِيمُ، الَّذِي لَيْسَ كَمِثْلِهِ شَيْءٌ وَهُوَ السَّمِيعُ البَصِيرُ، وَهَذَا شَهْرٌ عَظَّمْتَهُ وَكَرَّمْتَهُ وَشَرَّفْتَهُ، وَفَضَّلْتَهُ عَلَى الشُّهُورِ، وَهُوَ الشَّهْرُ الَّذِي فَرَضْتَ صِيَامَهُ عَلَيَّ، وَهُوَ شَهْرُ رَمَضَانَ، الَّذِي أَنْزَلْتَ فِيهِ القُرْآنَ، هُدىً لِلنَّاسِ وَبَيِّنَاتٍ مِنَ الهُدَى وَالفُرْقَانِ، وَجَعَلْتَ فِيهِ لَيْلَةَ القَدْرِ، وَجَعَلْتَهَا خَيْراً مِنْ أَلْفِ شَهْرٍ، فَيَا ذَا المَنِّ وَلَا يُمَنُّ عَلَيْكَ، مُنَّ عَلَيَّ بِفَكَاكِ رَقَبَتِي مِنَ النَّارِ فِي مَنْ تَمُنُّ عَلَيْهِ، وَأَدْخِلْنِي الجَنَّةَ، بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ."]}, {"h": "الدعاء الثالث", "p": ["اللَّهُمَّ أَدْخِلْ عَلَى أَهْلِ القُبُورِ السُّرُورَ، اللَّهُمَّ أَغْنِ كُلَّ فَقِيرٍ، اللَّهُمَّ أَشْبِعْ كُلَّ جَائِعٍ، اللَّهُمَّ اكْسُ كُلَّ عُرْيَانٍ، اللَّهُمَّ اقْضِ دَيْنَ كُلِّ مَدِينٍ، اللَّهُمَّ فَرِّجْ عَنْ كُلِّ مَكْرُوبٍ، اللَّهُمَّ رُدَّ كُلَّ غَرِيبٍ، اللَّهُمَّ فُكَّ كُلَّ أَسِيرٍ، اللَّهُمَّ أَصْلِحْ كُلَّ فَاسِدٍ مِنْ أُمُورِ المُسْلِمِينَ، اللَّهُمَّ اشْفِ كُلَّ مَرِيضٍ، اللَّهُمَّ سُدَّ فَقْرَنَا بِغِنَاكَ، اللَّهُمَّ غَيِّرْ سُوءَ حَالِنَا بِحُسْنِ حَالِكَ، اللَّهُمَّ اقْضِ عَنَّا الدَّيْنَ، وَأَغْنِنَا مِنَ الفَقْرِ، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ."]}]}, {"id": "dhj", "m": 12, "d2": 9, "mn": "ذو الحجة", "t": "دعاء أيام العشر", "when": "دبر صلاة الصبح وقبل المغرب، من أول ذي الحجة إلى عشيّة عرفة — مروي عن الإمام الصادق (عليه السلام)", "parts": [{"p": ["اللَّهُمَّ هَذِهِ الأَيَّامُ الَّتِي فَضَّلْتَهَا عَلَى الأَيَّامِ وَشَرَّفْتَهَا، وَقَدْ بَلَّغْتَنِيهَا بِمَنِّكَ وَرَحْمَتِكَ، فَأَنْزِلْ عَلَيْنَا مِنْ بَرَكَاتِكَ، وَأَوْسِعْ عَلَيْنَا فِيهَا مِنْ نَعْمَائِكَ.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَهْدِيَنَا فِيهَا لِسَبِيلِ الهُدَى وَالعَفَافِ وَالغِنَى، وَالعَمَلِ فِيهَا بِمَا تُحِبُّ وَتَرْضَى.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ، يَا مَوْضِعَ كُلِّ شَكْوَى، وَيَا سَامِعَ كُلِّ نَجْوَى، وَيَا شَاهِدَ كُلِّ مَلَإٍ، وَيَا عَالِمَ كُلِّ خَفِيَّةٍ، أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَكْشِفَ عَنَّا فِيهَا البَلَاءَ، وَتَسْتَجِيبَ لَنَا فِيهَا الدُّعَاءَ، وَتُقَوِّيَنَا فِيهَا وَتُعِينَنَا، وَتُوَفِّقَنَا فِيهَا لِمَا تُحِبُّ رَبَّنَا وَتَرْضَى، وَعَلَى مَا افْتَرَضْتَ عَلَيْنَا مِنْ طَاعَتِكَ، وَطَاعَةِ رَسُولِكَ وَأَهْلِ وِلَايَتِكَ.", "اللَّهُمَّ إِنِّي أَسْأَلُكَ، يَا أَرْحَمَ الرَّاحِمِينَ، أَنْ تُصَلِّيَ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَأَنْ تَهَبَ لَنَا فِيهَا الرِّضَا، إِنَّكَ سَمِيعُ الدُّعَاءِ، وَلَا تَحْرِمْنَا خَيْرَ مَا تُنْزِلُ فِيهَا مِنَ السَّمَاءِ، وَطَهِّرْنَا مِنَ الذُّنُوبِ، يَا عَلَّامَ الغُيُوبِ، وَأَوْجِبْ لَنَا فِيهَا دَارَ الخُلُودِ.", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَلَا تَتْرُكْ لَنَا فِيهَا ذَنْباً إِلَّا غَفَرْتَهُ، وَلَا هَمّاً إِلَّا فَرَّجْتَهُ، وَلَا دَيْناً إِلَّا قَضَيْتَهُ، وَلَا غَائِباً إِلَّا أَدَّيْتَهُ، وَلَا حَاجَةً مِنْ حَوَائِجِ الدُّنْيَا وَالآخِرَةِ إِلَّا سَهَّلْتَهَا وَيَسَّرْتَهَا، إِنَّكَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", "اللَّهُمَّ يَا عَالِمَ الخَفِيَّاتِ، يَا رَاحِمَ العَبَرَاتِ، يَا مُجِيبَ الدَّعَوَاتِ، يَا رَبَّ الأَرَضِينَ وَالسَّمَاوَاتِ، يَا مَنْ لَا تَتَشَابَهُ عَلَيْهِ الأَصْوَاتُ، صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ، وَاجْعَلْنَا فِيهَا مِنْ عُتَقَائِكَ وَطُلَقَائِكَ مِنَ النَّارِ، وَالفَائِزِينَ بِجَنَّتِكَ، وَالنَّاجِينَ بِرَحْمَتِكَ، يَا أَرْحَمَ الرَّاحِمِينَ، وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ وَآلِهِ أَجْمَعِينَ."]}]}, {"id": "dhj5", "m": 12, "d2": 10, "daily": 1, "mn": "ذو الحجة", "t": "الدعوات الخمس", "when": "في كل يوم من العشر، كل دعوة عشر مرات، والأفضل مائة مرة", "parts": [{"h": "الدعوة الأولى", "p": ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ، بِيَدِهِ الخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ."], "c": 100}, {"h": "الدعوة الثانية", "p": ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، أَحَداً صَمَداً، لَمْ يَتَّخِذْ صَاحِبَةً وَلَا وَلَداً."], "c": 100}, {"h": "الدعوة الثالثة", "p": ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، أَحَداً صَمَداً، لَمْ يَلِدْ وَلَمْ يُولَدْ، وَلَمْ يَكُنْ لَهُ كُفُواً أَحَدٌ."], "c": 100}, {"h": "الدعوة الرابعة", "p": ["أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ المُلْكُ وَلَهُ الحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ."], "c": 100}, {"h": "الدعوة الخامسة", "p": ["حَسْبِيَ اللهُ وَكَفَى، سَمِعَ اللهُ لِمَنْ دَعَا، لَيْسَ وَرَاءَ اللهِ مُنْتَهَى، أَشْهَدُ للهِ بِمَا دَعَا، وَأَنَّهُ بَرِيءٌ مِمَّنْ تَبَرَّأَ، وَأَنَّ للهِ الآخِرَةَ وَالأُولَى."], "c": 100}]}, {"id": "dhjt", "m": 12, "d2": 10, "daily": 1, "mn": "ذو الحجة", "t": "التهليل المروي عن أمير المؤمنين (عليه السلام)", "when": "في كل يوم من العشر، والأفضل عشر مرات", "parts": [{"p": ["لَا إِلَهَ إِلَّا اللهُ عَدَدَ اللَّيَالِي وَالدُّهُورِ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ أَمْوَاجِ البُحُورِ، لَا إِلَهَ إِلَّا اللهُ وَرَحْمَتُهُ خَيْرٌ مِمَّا يَجْمَعُونَ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ الشَّوْكِ وَالشَّجَرِ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ الشَّعْرِ وَالوَبَرِ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ الحَجَرِ وَالمَدَرِ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ لَمْحِ العُيُونِ، لَا إِلَهَ إِلَّا اللهُ فِي اللَّيْلِ إِذَا عَسْعَسَ، وَالصُّبْحِ إِذَا تَنَفَّسَ، لَا إِلَهَ إِلَّا اللهُ عَدَدَ الرِّيَاحِ فِي البَرَارِي وَالصُّخُورِ، لَا إِلَهَ إِلَّا اللهُ مِنَ اليَوْمِ إِلَى يَوْمِ يُنْفَخُ فِي الصُّورِ."], "c": 10}]}];
+function hijNow(){const c=QC[S.qCity]||QC[0],tz=c[3],now=new Date(),T=prayTimes(now,c[1],c[2],S.pm);
+  const sun=T.sunset||T.maghrib,night=now>=sun,dark=night||now<T.fajr;const h=hijriMD(new Date(now.getTime()+(night?864e5:0)+S.hAdj*864e5),tz);return {h,T,now,dark}}
+const tqIn=(q,h)=>q.m===h.m&&h.d<=(q.d2||30);
+function tqAfterPrayer(){try{const {h,T,now,dark}=hijNow(),t=+now,H=3600e3;const r=[];
+  for(const q of TQ){if(q.daily||!tqIn(q,h))continue;
+    if(q.id==='shaban'){if((t>=+T.dhuhr&&t<+T.asr)||(h.d===15&&dark))r.push(q)}
+    else if(q.id==='dhj'){if((t>=+T.fajr&&t<+T.sunrise+H)||(t>=+T.asr&&t<+(T.maghrib||T.sunset)))r.push(q)}
+    else r.push(q)}
+  return r}catch(e){return []}}
+const tqTx=s=>esc(s).replace(/\[([^\]]+)\]/g,'<span class="tql">[$1]</span>');
+function tqDayKey(){try{const {h}=hijNow();return h.m+'-'+h.d}catch(e){return ''}}
+function tqCnt(){if(!S.tqc||S.tqc.k!==tqDayKey())S.tqc={k:tqDayKey(),c:{}};return S.tqc.c}
+function tqItem(q){const c=tqCnt();return `<section class="tqi"><h3>${esc(q.t)}</h3><p class="w">${esc(q.when)}</p>`+q.parts.map((p,i)=>{const key=q.id+'-'+i,n=c[key]||0;
+  return (p.h?`<h4>${esc(p.h)}</h4>`:'')+(p.note?`<p class="nt">${esc(p.note)}</p>`:'')+p.p.map(x=>`<p class="tx">${tqTx(x)}</p>`).join('')+
+   (p.c?`<div class="tqc"><button data-k="${key}" data-c="${p.c}" class="${n>=p.c?'ok':''}">${n>=p.c?'✓ ':''}${n} من ${p.c}</button><small>${p.c===100?'عشر مرات، والأفضل مائة':'اضغط مع كل مرة'}</small></div>`:'')}).join('')+'</section>'}
+let tqMode=null;
+function openTq(list,title){tqMode=list?'after':'browse';$('tqTitle').textContent=title||'التعقيبات وأذكار الأشهر';
+  if(list){$('tqTabs').hidden=true;$('tqBody').innerHTML=list.map(tqItem).join('')}
+  else{const ms=[...new Set(TQ.map(q=>q.mn))];let cur;try{const {h}=hijNow();cur=(TQ.find(q=>tqIn(q,h))||{}).mn}catch(e){}
+    tqTab(cur||ms[0])}
+  $('shTq').classList.add('show');$('shTq').querySelector('.panel').scrollTop=0}
+function tqTab(mn){const ms=[...new Set(TQ.map(q=>q.mn))];$('tqTabs').hidden=false;
+  $('tqTabs').innerHTML=ms.map(x=>`<button data-mn="${esc(x)}" aria-pressed="${x===mn}">${esc(x)}</button>`).join('');
+  $('tqBody').innerHTML=TQ.filter(q=>q.mn===mn).map(tqItem).join('')}
+$('tqTabs').addEventListener('click',e=>{const b=e.target.closest('[data-mn]');if(b)tqTab(b.dataset.mn)});
+$('tqBody').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const c=tqCnt(),k=b.dataset.k,mx=+b.dataset.c;
+  c[k]=(c[k]||0)+1;save();const n=c[k];b.textContent=(n>=mx?'✓ ':'')+n+' من '+mx;b.classList.toggle('ok',n>=mx);
+  if(n===mx){tone(880,.2);tone(1100,.25,.2);buzz([80,60,80])}else{tone(600,.05);buzz(15)}});
+function renderTqBtn(){const b=$('tqBtn');if(!b)return;const fin=S.mode==='fixed'&&$('done').classList.contains('show');
+  const l=fin?tqAfterPrayer():[];b.hidden=!l.length;if(l.length)b.textContent=l.length===1?l[0].t:'تعقيبات الشهر'}
+$('tqBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('tqBtn').addEventListener('mousedown',e=>e.stopPropagation());
+$('tqBtn').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
+$('tqBtn').onclick=e=>{e.stopPropagation();const l=tqAfterPrayer();if(l.length)openTq(l,l.length===1?l[0].t:'تعقيبات الشهر')};
+$('tqOpen').onclick=()=>openTq(null);
+document.body.appendChild($('shTq'));
+// tasbih al-Zahra auto reset: when finished, or idle more than 30 minutes
+function tasAuto(){const t=T();if(t.m==='z'&&(t.st>=3||(t.lt&&Date.now()-t.lt>30*60e3&&(t.st||t.n)))){t.st=0;t.n=0;save()}}
 
 S.mode='fixed'; S.zOpen=null; showPage('pgPray'); renderQb();
 render();
