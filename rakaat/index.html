@@ -132,6 +132,8 @@ h1{margin:0;font-size:30px;line-height:1.1}
 .tqc button{min-height:44px;min-width:110px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:700;font-size:17px}
 .tqc button.ok{background:var(--ok)}
 .tqc small{color:var(--mute)}
+@keyframes chipPulse{0%,100%{transform:scale(1);filter:none}50%{transform:scale(1.28);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--acc) 70%,transparent))}}
+#chips button.pulse{animation:chipPulse .5s ease-in-out 3}
 .wline[hidden],.wline button[hidden]{display:none}
 .wline{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px}
 .wck{width:44px;height:44px;padding:0;display:grid;place-items:center;background:var(--card);border:2px solid var(--line);border-radius:12px;color:transparent}
@@ -203,7 +205,7 @@ body.stand .med>svg.oct{display:none}
 <section class="pad" id="pad" aria-label="منطقة السجود: المس بجبهتك">
   <div class="qb" id="qb" hidden aria-label="اتجاه القبلة"><svg viewBox="0 0 40 40" width="40" height="40"><g id="qbA"><path d="M20 4l7 13h-4.5v15h-5V17H13z" fill="currentColor"/></g></svg><b class="qk" aria-hidden="true">🕋</b><span id="qbT">القبلة</span></div>
   <div class="arch" id="arch">
-    <div class="lbl">الركعة</div>
+    <div class="lbl" id="rkLbl">الركعة</div>
     <div class="med"><svg class="oct" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g transform="translate(50 50)"><path class="o1" d="M0-49 L13.9-33.6 34.6-34.6 33.6-13.9 49 0 33.6 13.9 34.6 34.6 13.9 33.6 0 49 -13.9 33.6 -34.6 34.6 -33.6 13.9 -49 0 -33.6-13.9 -34.6-34.6 -13.9-33.6Z"/><circle class="o2" r="31"/></g></svg>
     <div class="big" id="rk">0</div>
     <div class="of" id="of"></div></div>
@@ -261,7 +263,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.03</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.04</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -332,7 +334,7 @@ body.stand .med>svg.oct{display:none}
   <label class="f">يبدأ اليوم الجديد<select id="sHour"><option value="0">منتصف الليل</option><option value="12">الظهر (الليلة كاملة يوم واحد)</option><option value="17">قرب المغرب</option></select></label>
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.03</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.04</p>
 </div></div>
 </div>
 
@@ -644,7 +646,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.03';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.04';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -743,6 +745,7 @@ $('cDel').onclick=()=>{const b=$('cDel');
 function render(){
   for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.m===S.mode);
   for(const b of document.querySelectorAll('#chips button'))b.setAttribute('aria-pressed',+b.dataset.t===+S.target);
+  try{$('rkLbl').textContent=prayLbl()}catch(e){}
   $('chips').hidden=S.mode!=='fixed';
   $('stats').hidden=S.mode!=='goal'; $('ostats').hidden=S.mode!=='open';
   {const od=openToday(); $('oSess').textContent=rk(); $('oDay').textContent=od;}
@@ -785,7 +788,18 @@ function render(){
 
 // ---- controls
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();reset();setArmed(false);renderQb()});
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.target=+b.dataset.t;save();reset();setArmed(true);$('bStart').onclick();startOri().catch(()=>{})});
+let chipT=null;
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  clearTimeout(chipT);for(const x of document.querySelectorAll('#chips button'))x.classList.remove('pulse');
+  S.target=+b.dataset.t;save();render();void b.offsetWidth;b.classList.add('pulse');startOri().catch(()=>{});
+  chipT=setTimeout(()=>{b.classList.remove('pulse');reset();setArmed(true);$('bStart').onclick()},1500)});
+function prayLbl(){if(S.mode!=='fixed')return 'الركعة';const n=+S.target;
+  try{const {T,now,dark}=hijNow(),t=+now;
+    if(n===2)return (t>=+T.fajr&&t<+T.sunrise)?'الصبح · ركعتان':'ركعتان';
+    if(n===3)return 'المغرب · 3 ركعات';
+    if(n===4)return (dark?'العشاء':'الظهرين')+' · 4 ركعات';
+  }catch(e){}
+  return n===2?'ركعتان':n+' ركعات'}
 function setArmed(v){document.body.classList.toggle('armed',v);$('navBack').hidden=!v;if(S.mode==='fixed')$('bNew').hidden=!v}
 $('navBack').onclick=()=>setArmed(false);
 $('bUndo').onclick=undo;
