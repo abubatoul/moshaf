@@ -453,9 +453,10 @@ function buildFrag(j){
     para.appendChild(v); para.appendChild(document.createTextNode(' '));
     if (s===1 && a===1){ para.className='para1'; para=document.createElement('div'); frag.appendChild(para); }
   }
+  for (const el of frag.children) el.dataset.j=j;
   return frag;
 }
-let lo=0, hi=0, extBusy=false;
+let lo=0, hi=0, extBusy=false, renderAt=0, lastY=0, scTick=0;
 async function render(j, targetSurah, targetAyah){
   const my=++renderSeq; loadingJuz=true;
   const box=$('text');
@@ -465,7 +466,7 @@ async function render(j, targetSurah, targetAyah){
   if (my!==renderSeq) return;
   cur = j;
   box.textContent='';
-  const frag=buildFrag(j); lo=hi=j;
+  const frag=buildFrag(j); lo=hi=j; renderAt=performance.now();
   box.appendChild(frag);
   juzSel.value=j;
   const first=juz[j][0];
@@ -734,14 +735,29 @@ function syncCurJuz(){
   if (j && j!==cur){ cur=j; juzSel.value=j; $('juzTitle').textContent='الجزء '+ar(j)+' · '+ar(juz[j].length)+' آية';
     $('prev').disabled=j===1; $('next').disabled=j===30; store.set('juz',j); }
 }
+function trimFar(){
+  const box=$('text');
+  if (hi-lo>=2 && cur>lo){ // احذف الجزء البعيد من الأعلى
+    const els=[...box.children].filter(e=>e.dataset.j==lo); if(!els.length) return;
+    const h0=document.documentElement.scrollHeight, y0=window.scrollY;
+    els.forEach(e=>e.remove()); lo++;
+    window.scrollTo(0,Math.max(0,y0-(h0-document.documentElement.scrollHeight))); pos=window.scrollY;
+  } else if (hi-lo>=2 && cur<hi){ // احذف الجزء البعيد من الأسفل
+    [...box.children].filter(e=>e.dataset.j==hi).forEach(e=>e.remove()); hi--;
+  }
+}
 addEventListener('scroll',()=>{
-  if (loadingJuz) return;
-  const H=document.documentElement.scrollHeight;
-  if (window.scrollY<900 && lo>1) prependJuz();
-  if (H-window.scrollY-innerHeight<2500 && hi<30) appendJuz();
-  syncCurJuz();
+  if (loadingJuz || scTick) return;
+  scTick=setTimeout(()=>{
+    scTick=0; if (loadingJuz) return;
+    const y=window.scrollY, up=y<lastY; lastY=y;
+    if (performance.now()-renderAt<1200) return;
+    const H=document.documentElement.scrollHeight;
+    if (up && y<700 && lo>1) prependJuz();
+    else if (!up && H-y-innerHeight<1800 && hi<30) appendJuz();
+    syncCurJuz(); trimFar();
+  },250);
 },{passive:true});
-
 // ---- رجوع إلى الموضع السابق بعد القفز ----
 let backV=null;
 function curVerse(){ const l=versesAtLine(Math.round(innerHeight*0.38)); return l[0]||verseAt(Math.round(innerHeight*0.38)); }
@@ -876,7 +892,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫٠٧ · ١١/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫٠٨ · ٢٠/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
