@@ -32,6 +32,19 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // الصفحة الرئيسية: تُعرض من الذاكرة فوراً (بدون شاشة بيضاء)، وتتحدث بالخلفية للفتحة التالية
+  if (url.origin === self.location.origin && req.mode === 'navigate' && (url.pathname.endsWith('/') || url.pathname.endsWith('/index.html'))) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const hit = (await c.match(req, { ignoreSearch: true })) || (await c.match('./index.html'));
+      const net = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
+        .then((r) => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
+      if (hit) { e.waitUntil(net); return hit; }
+      return (await net) || Response.error();
+    })());
+    return;
+  }
+
   // الصفحة وملفات الموقع نفسه: الشبكة أولاً (تحديث فوري)، وعند انقطاع الاتصال من الذاكرة
   if (url.origin === self.location.origin) {
     e.respondWith(
