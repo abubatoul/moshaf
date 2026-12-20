@@ -21,6 +21,7 @@ self.addEventListener('fetch',e=>{
     const net=fetch(r).then(res=>{ if(res&&res.ok&&res.type==='basic'){ c.put(k,res.clone()).catch(()=>{}); } return res; });
     const cached=await c.match(k);
     if(!cached) return net;                 // أول مرة: من الشبكة
-    try{ return await Promise.race([net,new Promise((_,rej)=>setTimeout(()=>rej(0),5000))]); }catch(_){ return cached; }
+    e.waitUntil(net.catch(()=>{}));         // نسخة الجوال فورًا، وتتحدث في الخلفية (مثل عدّاد الركعات)
+    return cached;
   })());
 });
