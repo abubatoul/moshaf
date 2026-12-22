@@ -322,7 +322,7 @@ body.vo #fab{background:#d33!important;border-color:#d33!important}
 <div id="gline" aria-hidden="true"></div>
 <div id="sheet" hidden role="dialog" aria-label="البحث في القرآن">
   <div class="sh-top">
-    <input id="q" type="search" autocomplete="off" placeholder="اكتب كلمة أو أكثر، مثل: الصبر" aria-label="كلمة البحث">
+    <input id="q" type="text" name="quran-word-find" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="اكتب كلمة أو أكثر، مثل: الصبر" aria-label="كلمة البحث">
     <button id="qmic" type="button" aria-label="بحث بالصوت" hidden>🎤</button>
     <button id="qx" type="button">إغلاق</button>
   </div>
@@ -752,7 +752,9 @@ async function runSearch(){
 }
 let qT=0;
 qEl.addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(runSearch,150); });
-function openSheet(){ stop(); goPanel.hidden=true; setPanel.hidden=true; sheet.hidden=false; qEl.focus(); }
+function fitSheet(){ const vv=window.visualViewport; if(!vv||sheet.hidden) return; sheet.style.top=Math.round(vv.offsetTop)+'px'; sheet.style.bottom='auto'; sheet.style.height=Math.round(vv.height)+'px'; }
+if (window.visualViewport){ visualViewport.addEventListener('resize',fitSheet); visualViewport.addEventListener('scroll',fitSheet); }
+function openSheet(){ stop(); goPanel.hidden=true; setPanel.hidden=true; sheet.hidden=false; fitSheet(); qEl.focus(); setTimeout(fitSheet,300); }
 function closeSheet(){ sheet.hidden=true; if(typeof qActive!=='undefined'&&qActive) qFin(true); }
 $('se').addEventListener('click',openSheet);
 $('qx').addEventListener('click',closeSheet);
@@ -937,7 +939,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١٢ · ٢٣/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٣ · ٢٣/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
