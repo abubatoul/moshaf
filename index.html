@@ -294,7 +294,7 @@ body.vo #fab{background:#d33!important;border-color:#d33!important}
     <p class="note" id="verNote" style="text-align:center;opacity:.7"></p>
   </div>
   <div id="goPanel" class="go" hidden>
-    <div class="nm"><button id="goBm" class="hb" type="button" aria-label="العلامات المحفوظة">★<span id="bmCnt2" class="bmc" hidden></span></button><input id="goName" type="search" autocomplete="off" placeholder="اكتب اسم السورة… مثل: الكهف" aria-label="بحث باسم السورة"></div>
+    <div class="nm"><button id="goBm" class="hb" type="button" aria-label="العلامات المحفوظة">★<span id="bmCnt2" class="bmc" hidden></span></button><input id="goName" type="text" name="surah-find" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="اكتب اسم السورة… مثل: الكهف" aria-label="بحث باسم السورة"></div>
     <div id="goSug"></div>
     <select id="goSurah" aria-label="السورة"></select>
     <input id="goAyah" type="text" inputmode="numeric" autocomplete="off" aria-label="رقم الآية" placeholder="رقم الآية">
@@ -673,7 +673,7 @@ function syncGo(){ const s=+goSurah.value; goAyah.placeholder='رقم الآية
 goSurah.addEventListener('change',()=>{ goAyah.value=''; syncGo(); goAyah.focus(); });
 $('go').addEventListener('click',()=>{
   goPanel.hidden=!goPanel.hidden; setPanel.hidden=true; fsPanel.hidden=true; if(typeof apHide==='function') apHide();
-  if (!goPanel.hidden){ goSurah.value=surahSel.value; goAyah.value=''; syncGo(); goName.value=''; goSug.textContent=''; goName.focus(); }
+  if (!goPanel.hidden){ goSurah.value=surahSel.value; goAyah.value=''; goErr.textContent=''; goName.value=''; goSug.textContent=''; }
 });
 const nrm=t=>String(t||'').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^\s*سوره\s+/,'').trim();
 const goName=$('goName'), goSug=$('goSug');
@@ -691,6 +691,13 @@ goName.addEventListener('input',()=>{
   for(const s of sugFor(goName.value)){ const b=document.createElement('button'); b.type='button'; b.textContent=ar(s)+'. '+names[s]; b.addEventListener('click',()=>goSurahStart(s)); goSug.appendChild(b); }
 });
 goName.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const r=sugFor(goName.value); if(r.length) goSurahStart(r[0]); } });
+// ارفع الشريط فوق لوحة المفاتيح (آيفون) حتى لا تغطي خانة اذهب
+(function(){ const vv=window.visualViewport; if(!vv) return; const bar=document.querySelector('.bar');
+  const kb=()=>{ if(!bar) return; const off=Math.round(innerHeight-vv.height-vv.offsetTop);
+    const typing=/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'');
+    bar.style.transform=(typing&&off>80)?'translateY(-'+off+'px)':''; };
+  vv.addEventListener('resize',kb); vv.addEventListener('scroll',kb);
+  document.addEventListener('focusout',()=>setTimeout(kb,50)); })();
 function doGo(){
   const s=+goSurah.value, a=parseInt(norm(goAyah.value.trim()),10);
   if (!(a>=1 && a<=counts[s])){ goErr.textContent='اكتب رقم آية بين ١ و'+ar(counts[s])+' في سورة '+names[s]; return; }
@@ -930,7 +937,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١١ · ٢٣/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٢ · ٢٣/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
