@@ -99,7 +99,16 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:1.6rem}
 .go button{font:inherit;background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:.5rem 1rem;cursor:pointer}
 .go .err{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin:0}
 header .hb{flex:none;font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;height:2.2rem;padding:0 .65rem;cursor:pointer;white-space:nowrap}
-.v.bm .n::before{content:"★ ";color:var(--gold)}
+.v.bm{background:rgba(212,170,50,.22);border-radius:.3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;box-shadow:0 0 0 .12em rgba(212,170,50,.22)}
+.v.bm .n::before{content:"★";color:var(--gold);font-size:1.3em;line-height:1;margin-inline-end:.15em;vertical-align:-.08em}
+#bmCnt{display:inline-block;min-width:1.3em;margin-inline-start:.3em;padding:0 .35em;border-radius:999px;background:var(--gold);color:#fff;font-size:.78em;line-height:1.5;text-align:center}
+#bmCnt[hidden]{display:none}
+.bm-row .hit b::before{content:"★ ";color:var(--gold)}
+.go .nm{grid-column:1/-1}
+#goName{width:100%;box-sizing:border-box;font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+#goSug{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem}
+#goSug:empty{display:none}
+#goSug button{font:inherit;font-size:.9rem;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;cursor:pointer}
 #backChip{position:fixed;z-index:8;inset-inline:0;bottom:7rem;display:flex;justify-content:center;pointer-events:none}
 #backChip[hidden]{display:none}
 #backChip .in{pointer-events:auto;display:flex;align-items:center;background:var(--accent);color:var(--accent-fg);border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:calc(100% - 24px)}
@@ -236,7 +245,7 @@ body.vo #fab{background:#d33!important;border-color:#d33!important}
 <body>
 <header>
   <h1>المصحف</h1>
-  <button id="bmBtn" class="hb" type="button" aria-label="العلامات المحفوظة">★<span class="bt"> علامات</span></button>
+  <button id="bmBtn" class="hb" type="button" aria-label="العلامات المحفوظة">★<span class="bt"> علامات</span><span id="bmCnt" hidden></span></button>
   <div class="sel">
     <select id="surahSel" aria-label="السورة"></select>
     <select id="juzSel" aria-label="الجزء"></select>
@@ -281,6 +290,8 @@ body.vo #fab{background:#d33!important;border-color:#d33!important}
     <p class="note" id="verNote" style="text-align:center;opacity:.7"></p>
   </div>
   <div id="goPanel" class="go" hidden>
+    <div class="nm"><input id="goName" type="search" autocomplete="off" placeholder="اكتب اسم السورة… مثل: الكهف" aria-label="بحث باسم السورة"></div>
+    <div id="goSug"></div>
     <select id="goSurah" aria-label="السورة"></select>
     <input id="goAyah" type="text" inputmode="numeric" autocomplete="off" aria-label="رقم الآية" placeholder="رقم الآية">
     <button id="goBtn" type="button">انتقل</button>
@@ -658,8 +669,24 @@ function syncGo(){ const s=+goSurah.value; goAyah.placeholder='رقم الآية
 goSurah.addEventListener('change',()=>{ goAyah.value=''; syncGo(); goAyah.focus(); });
 $('go').addEventListener('click',()=>{
   goPanel.hidden=!goPanel.hidden; setPanel.hidden=true; fsPanel.hidden=true; if(typeof apHide==='function') apHide();
-  if (!goPanel.hidden){ goSurah.value=surahSel.value; goAyah.value=''; syncGo(); goAyah.focus(); }
+  if (!goPanel.hidden){ goSurah.value=surahSel.value; goAyah.value=''; syncGo(); goName.value=''; goSug.textContent=''; goName.focus(); }
 });
+const nrm=t=>String(t||'').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^\s*سوره\s+/,'').trim();
+const goName=$('goName'), goSug=$('goSug');
+function sugFor(q){
+  q=nrm(norm(q)); if(!q) return [];
+  const n=parseInt(q,10); if(n>=1&&n<=114&&String(n)===q) return [n];
+  const q2=q.replace(/^ال/,''); const hit=[], rest=[];
+  for(let s=1;s<=114;s++){ const nm=nrm(names[s]), nm2=nm.replace(/^ال/,'');
+    if(nm===q||nm2===q2) hit.unshift(s); else if(nm2.startsWith(q2)) hit.push(s); else if(nm.includes(q)||nm2.includes(q2)) rest.push(s); }
+  return hit.concat(rest).slice(0,6);
+}
+function goSurahStart(s){ stop(); rememberBack(); goPanel.hidden=true; goName.value=''; goSug.textContent=''; render(surahJuz[s],s); }
+goName.addEventListener('input',()=>{
+  goSug.textContent='';
+  for(const s of sugFor(goName.value)){ const b=document.createElement('button'); b.type='button'; b.textContent=ar(s)+'. '+names[s]; b.addEventListener('click',()=>goSurahStart(s)); goSug.appendChild(b); }
+});
+goName.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const r=sugFor(goName.value); if(r.length) goSurahStart(r[0]); } });
 function doGo(){
   const s=+goSurah.value, a=parseInt(norm(goAyah.value.trim()),10);
   if (!(a>=1 && a<=counts[s])){ goErr.textContent='اكتب رقم آية بين ١ و'+ar(counts[s])+' في سورة '+names[s]; return; }
@@ -781,7 +808,9 @@ $('backGo').addEventListener('click',()=>{
 $('backX').addEventListener('click',()=>{ $('backChip').hidden=true; backV=null; });
 
 // ---- العلامات المتعددة ----
-function saveBms(){ store.set('bms',bms); bmKeys=new Set(bms.map(b=>b.s+':'+b.a)); }
+function updBmCnt(){ const e=$('bmCnt'); if(!e) return; e.hidden=!bms.length; e.textContent=ar(bms.length); }
+function saveBms(){ store.set('bms',bms); bmKeys=new Set(bms.map(b=>b.s+':'+b.a)); updBmCnt(); }
+updBmCnt();
 function snippetOf(v){ const t=v.textContent.replace(/[\u06d6-\u06dc\u06e9\u06de﴿﴾]/g,'').replace(/[٠-٩]+/g,'').replace(/\s+/g,' ').trim(); return t.split(' ').slice(0,8).join(' ')+'…'; }
 function markVerse(s,a,on){ const v=$('text').querySelector('.v[data-s="'+s+'"][data-a="'+a+'"]'); if(v) v.classList.toggle('bm',on); }
 function toggleBm(v){
@@ -896,7 +925,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫٠٩ · ٢٠/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٠ · ٢٣/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
