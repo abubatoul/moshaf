@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
+<meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
 <style>
 @font-face{font-family:"Rakaat Naskh";src:url(fonts/naskh-400.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Rakaat Naskh";src:url(fonts/naskh-700.woff) format("woff");font-weight:700;font-display:swap}
@@ -265,7 +266,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.07</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.08</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -350,6 +351,7 @@ body.armed .libline,body.focus .libline{display:none!important}
 .qnlist div{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:6px 10px;border-radius:10px;color:var(--mute)}
 .qnlist div.on{background:var(--card);color:var(--ink);font-weight:600}.qnlist div.ok{color:var(--ok)}
 .qnbar{display:flex;gap:8px}.qnbar button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600}
+.qnopen{display:block;width:100%;min-height:56px;margin-top:10px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:inherit;font-size:19px;font-weight:700}
 .qnbar button.go{flex:1.6;background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <div class="sheet" id="shLib"><div class="panel">
@@ -366,7 +368,7 @@ body.armed .libline,body.focus .libline{display:none!important}
   <div class="qnnotes" id="qnNotes"></div>
   <button class="qnbig" id="qnBig"></button>
   <div class="qnlist" id="qnList"></div>
-  <div class="qnbar"><button id="qnMinus">−١</button><button id="qnNext">التالي</button><button id="qnGo" class="go">إلى الركوع ←</button></div>
+  <div class="qnbar"><button id="qnMinus">−1</button><button id="qnNext">التالي</button><button id="qnGo" class="go">إلى الركوع ←</button></div>
 </div>
 <div class="sheet" id="shCtr"><div class="panel">
   <div class="row"><h2 id="cTitle">عداد جديد</h2><button data-close>إغلاق</button></div>
@@ -384,7 +386,7 @@ body.armed .libline,body.focus .libline{display:none!important}
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">أسود صافٍ أثناء الصلاة<select id="sBlk"><option value="0">لا</option><option value="1">نعم</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.07</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.08</p>
 </div></div>
 </div>
 
@@ -620,7 +622,7 @@ if(!['flash','sound','both'].includes(S.alert))S.alert='flash';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // counting state
-let wpHold=false, wpT=null, started=false; var LIBA=null, qnI=0, qnC=[], qnDone=false;
+let wpHold=false, wpT=null, started=false; var LIBA=null, qnI=0, qnC=[], qnDone=false, qnOpen=false;
 function wpRelease(){if(!wpHold)return;clearTimeout(wpT);wpT=setTimeout(()=>{wpHold=false;render()},tsh?6000:2500)}
 let saj=0, sessId=null, lastHit=0, down=false, finished=false, tsh='';
 let duaNext=false, inDua=false, lastDua=false;
@@ -697,7 +699,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.07';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.08';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -738,7 +740,7 @@ function undo(){
     if(total()<C().goal){const g=$('gm');clearTimeout(g._t);g.classList.remove('show');flStop()}}
   render();
 }
-function reset(){qnI=0;qnC=[];qnDone=false;duaNext=false;inDua=false;lastDua=false;started=false;wpHold=false;clearTimeout(wpT);flStop();sjStop();saj=0;sessId=null;finished=false;tsh='';render()}
+function reset(){qnI=0;qnC=[];qnDone=false;qnOpen=false;duaNext=false;inDua=false;lastDua=false;started=false;wpHold=false;clearTimeout(wpT);flStop();sjStop();saj=0;sessId=null;finished=false;tsh='';render()}
 
 const pad=$('pad');
 for(const el of [pad]){
@@ -751,7 +753,7 @@ el.addEventListener('contextmenu',ev=>ev.preventDefault());
 }
 // surah panel: scrolls normally; a touch held still (forehead) counts as a sajda
 {const wpE=$('wp');let t0=null,x0=0,y0=0,wpDown=false,moved=false;
-wpE.addEventListener('touchstart',ev=>{if(ev.touches.length>1){moved=true;clearTimeout(t0);return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;moved=false;clearTimeout(t0);
+wpE.addEventListener('touchstart',ev=>{if(ev.target.closest&&ev.target.closest('.qnopen'))return;if(ev.touches.length>1){moved=true;clearTimeout(t0);return}const t=ev.touches[0];x0=t.clientX;y0=t.clientY;moved=false;clearTimeout(t0);
   t0=setTimeout(()=>{if(!moved&&!down){down=true;wpDown=true;hit()}},350)},{passive:true});
 wpE.addEventListener('touchmove',ev=>{const t=ev.touches[0];if(Math.abs(t.clientX-x0)>12||Math.abs(t.clientY-y0)>12){moved=true;clearTimeout(t0)}},{passive:true});
 wpE.addEventListener('touchend',ev=>{clearTimeout(t0);if(ev.touches.length===0&&wpDown){wpDown=false;down=false;sjStop();wpRelease();if(!tsh)flashEnd(2500)}});
@@ -1016,12 +1018,12 @@ function renderWird(){
   renderQn();
   const standing=saj%2===0&&!finished&&!wpHold;
   if(!show||!standing){wp.hidden=true;return}
-  const next=rk()+1, gi=w.same?0:((next-1)%2), items=(LIBA&&S.mode==='fixed'?(LIBA.rk[next-1]||[]):w.g[gi]).filter(hasRead);
+  const next=rk()+1, gi=w.same?0:((next-1)%2), isW=LIBA&&S.mode==='fixed'&&LIBA.qnAt===next, items=(LIBA&&S.mode==='fixed'?(isW&&qnDone?[]:(LIBA.rk[next-1]||[])):w.g[gi]).filter(hasRead);
   const sjT=LIBA&&S.mode==='fixed'?'':(w.sjMode!=='none'?w.sjText.trim():'');
   if(!items.length&&!sjT){wp.hidden=true;return}
   const wasHidden=wp.hidden; wp.hidden=false; wp.classList.toggle('one',items.length===1); document.body.classList.toggle('stand',items.length>0); document.body.classList.toggle('duaonly',!items.length);
   const html=(items.length?`<div class="wh">قراءة الركعة ${next}</div>`:'')+items.map(it=>`<div class="sc"><div class="top">${it.nm&&it.n<2?'':`<span class="x">×${it.n}</span>`}<span class="nm">${it.nm||qName(it.s)}</span></div><div class="tx">${it.s==='custom'?esc(it.t.trim()).replace(/\n/g,'<br>'):Q[it.s][1].map((a,i)=>esc(a)+' <i>﴿'+arN(Q[it.s][2]?Q[it.s][2][i]:i+1)+'﴾</i>').join(' ')}</div></div>`).join('')+
-    (sjT?`<div class="dua"><b>دعاء السجود</b>${esc(sjT).replace(/\n/g,'<br>')}</div>`:'');
+    (sjT?`<div class="dua"><b>دعاء السجود</b>${esc(sjT).replace(/\n/g,'<br>')}</div>`:'')+(isW&&!qnDone?'<button class="qnopen">إلى القنوت ←</button>':'');
   if(!wasHidden&&wp._h===html)return;
   wp._h=html; wp.innerHTML=html;
   if(document.body.classList.contains('focus'))window.scrollTo(0,0);
@@ -1347,7 +1349,7 @@ $('libPost').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true}
 $('libPost').onclick=e=>{e.stopPropagation();showPost()};
 // witr qunoot
 function renderQn(){const q=$('qn');
-  const on=S.mode==='fixed'&&LIBA&&LIBA.qnAt&&started&&!finished&&!qnDone&&rk()===LIBA.qnAt-1&&saj%2===0&&!wpHold;
+  const on=qnOpen&&S.mode==='fixed'&&LIBA&&LIBA.qnAt&&started&&!finished&&!qnDone&&rk()===LIBA.qnAt-1&&saj%2===0&&!wpHold;
   q.hidden=!on;if(!on)return;
   const it=QN_WITR, cnt=it.map((x,i)=>i).filter(i=>it[i].n>0);
   if(!qnC.length)qnC=it.map(()=>0);
@@ -1365,7 +1367,8 @@ $('qnBig').addEventListener('click',()=>{const it=QN_WITR[qnI];if(!it||qnC[qnI]>
   if(qnC[qnI]>=it.n){tone(660,.18);tone(880,.25,.2);buzz([60,80,60]);qnAdvance()}else{tone(440,.06);buzz(15)}renderQn()});
 $('qnMinus').onclick=()=>{if(qnC[qnI]>0)qnC[qnI]--;renderQn()};
 $('qnNext').onclick=()=>{const it=QN_WITR,cnt=it.map((x,i)=>i).filter(i=>it[i].n>0);qnI=cnt[(cnt.indexOf(qnI)+1)%cnt.length];renderQn()};
-$('qnGo').onclick=()=>{qnDone=true;render()};
+$('qnGo').onclick=()=>{qnDone=true;qnOpen=false;render()};
+$('wp').addEventListener('click',e=>{if(e.target.closest('.qnopen')){e.stopPropagation();qnOpen=true;render()}});
 document.body.appendChild($('shLib'));document.body.appendChild($('shPost'));document.body.appendChild($('qn'));
 
 S.mode='fixed'; S.zOpen=null; showPage('pgPray'); renderQb();
