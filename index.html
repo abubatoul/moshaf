@@ -104,7 +104,11 @@ header .hb{flex:none;font:inherit;font-size:.85rem;border:1px solid var(--line);
 #bmCnt{display:inline-block;min-width:1.3em;margin-inline-start:.3em;padding:0 .35em;border-radius:999px;background:var(--gold);color:#fff;font-size:.78em;line-height:1.5;text-align:center}
 #bmCnt[hidden]{display:none}
 .bm-row .hit b::before{content:"★ ";color:var(--gold)}
-.go .nm{grid-column:1/-1}
+.go .nm{grid-column:1/-1;display:flex;gap:.5rem;align-items:stretch}
+.go .nm #goName{flex:1;min-width:0;width:auto}
+.go .nm .hb{flex:none;font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:8px;padding:0 .65rem;cursor:pointer;white-space:nowrap}
+.bmc{display:inline-block;min-width:1.3em;margin-inline-start:.3em;padding:0 .35em;border-radius:999px;background:var(--gold);color:#fff;font-size:.78em;line-height:1.5;text-align:center}
+.bmc[hidden]{display:none}
 #goName{width:100%;box-sizing:border-box;font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
 #goSug{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem}
 #goSug:empty{display:none}
@@ -290,7 +294,7 @@ body.vo #fab{background:#d33!important;border-color:#d33!important}
     <p class="note" id="verNote" style="text-align:center;opacity:.7"></p>
   </div>
   <div id="goPanel" class="go" hidden>
-    <div class="nm"><input id="goName" type="search" autocomplete="off" placeholder="اكتب اسم السورة… مثل: الكهف" aria-label="بحث باسم السورة"></div>
+    <div class="nm"><button id="goBm" class="hb" type="button" aria-label="العلامات المحفوظة">★<span id="bmCnt2" class="bmc" hidden></span></button><input id="goName" type="search" autocomplete="off" placeholder="اكتب اسم السورة… مثل: الكهف" aria-label="بحث باسم السورة"></div>
     <div id="goSug"></div>
     <select id="goSurah" aria-label="السورة"></select>
     <input id="goAyah" type="text" inputmode="numeric" autocomplete="off" aria-label="رقم الآية" placeholder="رقم الآية">
@@ -808,7 +812,7 @@ $('backGo').addEventListener('click',()=>{
 $('backX').addEventListener('click',()=>{ $('backChip').hidden=true; backV=null; });
 
 // ---- العلامات المتعددة ----
-function updBmCnt(){ const e=$('bmCnt'); if(!e) return; e.hidden=!bms.length; e.textContent=ar(bms.length); }
+function updBmCnt(){ for(const id of ['bmCnt','bmCnt2']){ const e=$(id); if(!e) continue; e.hidden=!bms.length; e.textContent=ar(bms.length); } }
 function saveBms(){ store.set('bms',bms); bmKeys=new Set(bms.map(b=>b.s+':'+b.a)); updBmCnt(); }
 updBmCnt();
 function snippetOf(v){ const t=v.textContent.replace(/[\u06d6-\u06dc\u06e9\u06de﴿﴾]/g,'').replace(/[٠-٩]+/g,'').replace(/\s+/g,' ').trim(); return t.split(' ').slice(0,8).join(' ')+'…'; }
@@ -837,6 +841,7 @@ function renderBms(){
 function openBm(){ stop(); goPanel.hidden=true; setPanel.hidden=true; renderBms(); $('bmSheet').hidden=false; }
 function closeBm(){ $('bmSheet').hidden=true; }
 $('bmBtn').addEventListener('click',openBm);
+$('goBm').addEventListener('click',openBm);
 $('bmX').addEventListener('click',closeBm);
 $('bmAdd').addEventListener('click',()=>{ const v=curVerse(); if(!v) return; if(!bmKeys.has(v.dataset.s+':'+v.dataset.a)) toggleBm(v); renderBms(); });
 addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('bmSheet').hidden) closeBm(); });
@@ -925,7 +930,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١٠ · ٢٣/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١١ · ٢٣/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
