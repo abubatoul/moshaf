@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>عدّاد الركعات</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
 <meta name="claude:search" content="عداد ركعات يعمل بلمس الجبهة للشاشة عند السجود: كل سجدتين ركعة. فيه صلاة محددة بركعتين أو ثلاث أو أربع ينبّه للتشهد الأول والأخير، وعداد مفتوح، وعداد تراكمي لهدف ألف ركعة في رمضان يجمع الجلسات ويبيّن الباقي اليوم وفي الشهر. وفيه صلاة مخصوصة يعرض نص السور القصيرة وعدد تكرارها لكل ركعة، ودعاء للسجود يُقرأ آلياً أو من ملف صوتي. وصفحة تسبيح فيها تسبيح الزهراء بمراحله وعداد تسبيح حر، وصفحة زيارات من مفاتيح الجنان مرتبة حسب المكان، وصفحة قبلة تبيّن اتجاه مكة والمدينة وكربلاء والنجف ومشهد والشام من مدينة المستخدم مع زيارات كل مكان، وصفحة مواقيت الصلاة بالحساب الجعفري وغيره. تصميم عاجي وأخضر داكن بلوح على هيئة محراب.">
@@ -292,7 +295,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.31</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.32</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -467,7 +470,7 @@ body.fullpg .wp:not(.measuring) .pgfoot{margin-top:auto}
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">أسود صافٍ أثناء الصلاة<select id="sBlk"><option value="0">لا</option><option value="1">نعم</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.31</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.32</p>
 </div></div>
 </div>
 
@@ -781,7 +784,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.31';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.32';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -1026,6 +1029,9 @@ const AR='٠١٢٣٤٥٦٧٨٩', arN=n=>String(n).replace(/\d/g,d=>AR[d]);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const W0={on:0,same:1,g:[[{s:112,n:1},{s:0,n:1}],[{s:97,n:1},{s:0,n:1}]],sjMode:'none',sjWhich:'all',sjText:''};
 if(!S.wird||!Array.isArray(S.wird.g))S.wird=JSON.parse(JSON.stringify(W0));
+try{S.target=[2,3,4].includes(+S.target)?+S.target:2;for(const g of S.wird.g)for(const it of g){it.n=Math.max(1,Math.min(999,Math.floor(+it.n)||1));if(it.s!=='custom'&&!Q[it.s])it.s=0;if(typeof it.t!=='string')delete it.t}
+  if(Array.isArray(S.ctrs))for(const c of S.ctrs){c.goal=Math.max(0,Math.floor(+c.goal)||0);c.days=Math.max(0,Math.floor(+c.days)||0)}
+  if(!Array.isArray(S.tpl))S.tpl=[];S.tpl=S.tpl.filter(t=>t&&typeof t.name==='string'&&t.wird&&Array.isArray(t.wird.g))}catch(e){}
 const W=()=>S.wird;
 const qName=k=>k==='custom'?'قراءة مخصوصة':(Q[k][2]?'':'سورة ')+Q[k][0];
 const hasRead=it=>it.s==='custom'?!!(it.t||'').trim():!!Q[it.s];
