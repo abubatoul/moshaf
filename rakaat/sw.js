@@ -1,4 +1,4 @@
-const C='rakaat-v1.20';
+const C='rakaat-v1.21';
 const A=['./','index.html','sujood.png','manifest.json','icon-180.png','icon-192.png','icon-512.png','fonts/naskh-400.woff','fonts/naskh-700.woff','fonts/sans-400.woff','fonts/sans-600.woff','fonts/sans-700.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(A.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):0).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
