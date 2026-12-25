@@ -53,8 +53,10 @@ main{max-width:40rem;margin:0 auto;padding-top:1rem}
 .bism{text-align:center;font-family:var(--font-quran);font-size:calc(var(--fs) * .95);margin:1rem 0 1.25rem}
 #text{font-family:var(--font-quran);font-size:var(--fs);line-height:var(--lh);text-align:justify;text-align-last:center;text-justify:inter-word;overflow-wrap:break-word}
 .para1{text-align:center;text-align-last:center}
-.sjd{display:inline-block;margin-inline:.25em;padding:0 .55em;font-family:var(--font-ui);font-size:.55em;font-weight:600;line-height:1.8;vertical-align:middle;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;white-space:nowrap}
-.sjd.w{background:var(--accent);color:var(--accent-fg)}
+.sjd{display:inline-block;position:relative;margin-inline:.12em;font-family:"Amiri Quran","Scheherazade New",serif;font-size:.95em;line-height:1;color:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.sjd::after{content:"";position:absolute;inset:-.35em -.4em}
+.sjd:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+#sjTip{position:fixed;z-index:9;transform:translate(-50%,-100%);background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:.4rem .95rem;font-family:var(--font-ui);font-size:1rem;font-weight:600;line-height:1.6;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
 .n{color:var(--gold);font-size:.7em;white-space:nowrap;padding-inline:.1em}
 .credit{text-align:center;font-size:.8rem;color:var(--muted);margin:0 0 1rem}.credit a{color:var(--accent)}
 .endnav{display:flex;gap:.75rem;justify-content:center;margin:2.5rem 0}
@@ -467,7 +469,7 @@ function buildFrag(j){
     const v=document.createElement('span'); v.className='v'; v.dataset.s=s; v.dataset.a=a;
     if (bmKeys.has(s+':'+a)) v.classList.add('bm');
     v.appendChild(document.createTextNode(t+' '));
-    if (SAJDA[s+':'+a]){ const sj=document.createElement('span'); sj.className='sjd'+(SAJDA[s+':'+a]==='واجبة'?' w':''); sj.textContent='۩ '+SAJDA[s+':'+a]; v.appendChild(sj); v.appendChild(document.createTextNode(' ')); }
+    if (SAJDA[s+':'+a]){ const sj=document.createElement('span'); sj.className='sjd'; sj.dataset.k=SAJDA[s+':'+a]; sj.textContent='۩'; sj.tabIndex=0; sj.setAttribute('role','button'); sj.setAttribute('aria-label','سجدة '+SAJDA[s+':'+a]); v.appendChild(sj); v.appendChild(document.createTextNode(' ')); }
     const m=document.createElement('span'); m.className='n'; m.textContent='﴿'+ar(a)+'﴾'; v.appendChild(m);
     para.appendChild(v); para.appendChild(document.createTextNode(' '));
     if (s===1 && a===1){ para.className='para1'; para=document.createElement('div'); frag.appendChild(para); }
@@ -858,8 +860,23 @@ addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('bmSheet').hidden) clo
 // ضغطة على الآية: نافذة صغيرة لإضافة/إزالة العلامة
 let vpV=null;
 function hideVp(){ $('vpop').hidden=true; vpV=null; }
+// ضغطة على رمز السجدة: يظهر حكمها فوق الرمز
+const sjTip=document.createElement('div'); sjTip.id='sjTip'; sjTip.hidden=true; sjTip.setAttribute('role','status'); document.body.appendChild(sjTip);
+let sjT=0, sjCur=null;
+function sjHide(){ clearTimeout(sjT); sjTip.hidden=true; sjCur=null; }
+function sjShow(el){
+  if (sjCur===el){ sjHide(); return; }
+  hideVp(); sjCur=el; sjTip.textContent='سجدة '+el.dataset.k; sjTip.hidden=false;
+  const q=el.getBoundingClientRect(), w=sjTip.offsetWidth/2+8;
+  sjTip.style.left=Math.min(innerWidth-w,Math.max(w,q.left+q.width/2))+'px'; sjTip.style.top=(q.top-6)+'px';
+  clearTimeout(sjT); sjT=setTimeout(sjHide,3500);
+}
+addEventListener('scroll',()=>{ if(sjCur) sjHide(); },{passive:true});
+document.addEventListener('click',e=>{ if(sjCur && !(e.target.closest&&e.target.closest('.sjd'))) sjHide(); });
+$('text').addEventListener('keydown',e=>{ const sj=e.target.closest&&e.target.closest('.sjd'); if(sj && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); e.stopPropagation(); sjShow(sj); } });
 $('text').addEventListener('click',e=>{
   if (panelJustClosed) return;
+  const sj=e.target.closest&&e.target.closest('.sjd'); if(sj){ sjShow(sj); return; }
   const sel=getSelection&&getSelection(); if (sel && String(sel).length>0) return;
   const v=e.target.closest&&e.target.closest('.v'); if(!v) return;
   if (vpV===v){ hideVp(); return; }
@@ -939,7 +956,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١٣ · ٢٣/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٤ · ٢٥/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
@@ -1690,7 +1707,7 @@ function hdrShow(){ if(!hdr.classList.contains('hid')) return; hdr.classList.rem
 window.addEventListener('scroll',()=>{ if(hdrLbl.hidden||hdrLT) return; hdrLT=setTimeout(()=>{ hdrLT=0; hdrLabelUpdate(); },400); },{passive:true});
 let tapT=0, tapX=0, tapY=0;
 document.addEventListener('touchend',e=>{
-  if (e.target.closest && e.target.closest('.bar,header,.sheet,#vpop,button,select,input,#hdrLabel')) return;
+  if (e.target.closest && e.target.closest('.bar,header,.sheet,#vpop,.sjd,button,select,input,#hdrLabel')) return;
   const t=e.changedTouches[0], now=Date.now();
   if (now-tapT<350 && Math.hypot(t.clientX-tapX,t.clientY-tapY)<40){ tapT=0; if(hdr.classList.contains('hid')) hdrShow(); else hdrHide(); setTimeout(()=>{ try{ hideVp(); }catch(_){} },0); }
   else { tapT=now; tapX=t.clientX; tapY=t.clientY; }
