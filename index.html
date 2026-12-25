@@ -501,7 +501,7 @@ async function render(j, targetSurah, targetAyah){
   } else if (targetSurah && document.getElementById('s'+targetSurah)){
     document.getElementById('s'+targetSurah).scrollIntoView({block:'start'});
   } else window.scrollTo(0,0);
-  pos = window.scrollY;
+  pos = window.scrollY; ancReset();
   scheduleGuide();
   clearTimeout(saveT); saveT=setTimeout(savePlace,350);
   loadingJuz=false;
@@ -763,6 +763,52 @@ $('qx').addEventListener('click',closeSheet);
 addEventListener('keydown',e=>{ if(e.key==='Escape' && !sheet.hidden) closeSheet(); });
 
 
+// ---- تثبيت موضع القراءة عند تدوير الشاشة أو تغيير الخط ----
+// المرساة: الآية والحرف عند خط القراءة. إذا أعيد توزيع الأسطر نعود إلى الحرف نفسه بدل رقم التمرير القديم
+let anc=null, ancW=0, ancUntil=0, ancT=0, ancTs=[];
+const ancWidth=()=>document.documentElement.clientWidth;
+function ancHeld(){ return !!anc && (performance.now()<ancUntil || ancWidth()!==ancW); }
+function ancChar(v,i){ // مستطيل الحرف رقم i داخل الآية
+  const w=document.createTreeWalker(v,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){ if(i<n.length){ const g=document.createRange(); g.setStart(n,i); g.setEnd(n,i+1); const q=g.getClientRects(); return q.length?q[q.length-1]:null; } i-=n.length; }
+  return null;
+}
+function ancTake(){
+  const vs=document.querySelectorAll('#text .v'); if(!vs.length) return;
+  const y=innerHeight*0.38; let a=0,b=vs.length-1;
+  while(a<b){ const m=(a+b)>>1; if(vs[m].getBoundingClientRect().bottom>y) b=m; else a=m+1; }
+  const v=vs[a], L=v.textContent.length; let c=0,d=L-1;
+  while(c<d){ let m=(c+d)>>1, q=ancChar(v,m), k=m; while(!q && k>c) q=ancChar(v,--k); if(q && q.bottom>y) d=m; else c=m+1; }
+  const q=ancChar(v,c)||v.getBoundingClientRect();
+  anc={v,s:+v.dataset.s,a:+v.dataset.a,i:c,dy:q.top-y}; ancW=ancWidth();
+}
+function ancReset(){ ancTs.forEach(clearTimeout); ancTs=[]; ancUntil=0; ancTake(); }
+function ancBack(){
+  if (!anc||loadingJuz) return;
+  const v=anc.v.isConnected?anc.v:document.querySelector('#text .v[data-s="'+anc.s+'"][data-a="'+anc.a+'"]'); if(!v) return;
+  const q=ancChar(v,anc.i)||v.getBoundingClientRect();
+  const lim=innerHeight*0.2, dy=Math.max(-lim,Math.min(lim,anc.dy));
+  const by=q.top-(innerHeight*0.38+dy);
+  if (Math.abs(by)>1) window.scrollTo({top:window.scrollY+by,behavior:'instant'});
+  pos=lastY=window.scrollY; scheduleGuide();
+}
+function ancKeep(){ // أعد الموضع الآن وبعد استقرار التدوير (آيفون يعدّل التمرير بنفسه متأخرًا)
+  if (!anc||loadingJuz) return;
+  ancW=ancWidth(); ancUntil=performance.now()+900; ancTs.forEach(clearTimeout);
+  ancBack(); ancTs=[60,200,450,800].map(ms=>setTimeout(ancBack,ms));
+}
+addEventListener('resize',()=>{ if(anc && ancWidth()!==ancW) ancKeep(); });
+addEventListener('orientationchange',()=>{ if(anc) ancKeep(); });
+addEventListener('scroll',()=>{
+  if (anc && !loadingJuz && ancWidth()!==ancW){ ancKeep(); return; }
+  if (ancHeld()||ancT) return;
+  ancT=setTimeout(()=>{ ancT=0; if(!loadingJuz && !ancHeld()) ancTake(); },120);
+},{passive:true});
+// لمسة سحب من القارئ أثناء التثبيت تعيد التحكم له
+['touchmove','wheel'].forEach(ev=>addEventListener(ev,()=>{ if(anc && ancWidth()===ancW && ancUntil>performance.now()){ ancTs.forEach(clearTimeout); ancTs=[]; ancUntil=0; } },{passive:true}));
+fsR.addEventListener('input',ancKeep);
+document.querySelectorAll('#segFont button,#segLh button').forEach(b=>b.addEventListener('click',()=>{ ancKeep(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(ancBack); }));
+
 async function appendJuz(){
   if (extBusy||loadingJuz||hi>=30) return; extBusy=true;
   try{ const n=hi+1; await loadJuz(n); if(hi+1!==n) return; $('text').appendChild(buildFrag(n)); hi=n; }catch(e){} finally{ extBusy=false; }
@@ -795,7 +841,7 @@ function trimFar(){
 addEventListener('scroll',()=>{
   if (loadingJuz || scTick) return;
   scTick=setTimeout(()=>{
-    scTick=0; if (loadingJuz) return;
+    scTick=0; if (loadingJuz || ancHeld()) return;
     const y=window.scrollY, up=y<lastY; lastY=y;
     if (performance.now()-renderAt<1200) return;
     const H=document.documentElement.scrollHeight;
@@ -956,7 +1002,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١٤ · ٢٥/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٥ · ٢٥/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
@@ -1742,7 +1788,7 @@ $('micStop').addEventListener('click',()=>vStop());
 juzSel.addEventListener('change',()=>{ vPos=-1; vIdx=null; });
 
 // حفظ مكان القراءة تلقائياً بدون علامة: الآية عند خط القراءة
-function savePlace(){ const v=verseAt(Math.round(innerHeight*0.38)); if(v) store.set('place',{s:+v.dataset.s,a:+v.dataset.a}); }
+function savePlace(){ if(ancHeld()){ if(anc) store.set('place',{s:anc.s,a:anc.a}); return; } const v=verseAt(Math.round(innerHeight*0.38)); if(v) store.set('place',{s:+v.dataset.s,a:+v.dataset.a}); }
 let saveT=0;
 function syncTopSurah(){ try{ const v=curVerse(); if(v && surahSel.value!==v.dataset.s) surahSel.value=v.dataset.s; }catch(e){} }
 let syncT=0;
