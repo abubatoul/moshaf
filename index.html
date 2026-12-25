@@ -52,8 +52,10 @@ main{max-width:40rem;margin:0 auto;padding-top:1rem}
   font-family:var(--font-quran);font-size:1.6rem;color:var(--gold);scroll-margin-top:5rem}
 .bism{text-align:center;font-family:var(--font-quran);font-size:calc(var(--fs) * .95);margin:1rem 0 1.25rem}
 #text{font-family:var(--font-quran);font-size:var(--fs);line-height:var(--lh);text-align:justify;text-align-last:center;text-justify:inter-word;overflow-wrap:break-word}
+/* فقرات الآيات سطرية: السورة المستمرة بين جزأين تتصل بلا سطر مقطوع */
+#text>.pg{display:inline}
 .para1{text-align:center;text-align-last:center}
-.sjd{display:inline-block;position:relative;margin-inline:.12em;font-family:"Amiri Quran","Scheherazade New",serif;font-size:.95em;line-height:1;color:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.sjd{display:inline-block;position:relative;margin-inline:.12em;font-family:var(--font-ui);font-weight:600;font-size:.85em;line-height:1;color:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
 .sjd::after{content:"";position:absolute;inset:-.35em -.4em}
 .sjd:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
 #sjTip{position:fixed;z-index:9;transform:translate(-50%,-100%);background:var(--accent);color:var(--accent-fg);border-radius:12px;padding:.4rem .95rem;font-family:var(--font-ui);font-size:1rem;font-weight:600;line-height:1.6;box-shadow:0 4px 16px rgba(0,0,0,.25);white-space:nowrap;pointer-events:none}
@@ -462,9 +464,9 @@ function buildFrag(j){
         t=t.split(' ').slice(4).join(' ');
         const b=document.createElement('div'); b.className='bism'; b.textContent=BISM; frag.appendChild(b);
       }
-      para=document.createElement('div'); frag.appendChild(para);
+      para=document.createElement('div'); para.className='pg'; frag.appendChild(para);
     }
-    if (!para){ para=document.createElement('div'); frag.appendChild(para); }
+    if (!para){ para=document.createElement('div'); para.className='pg'; frag.appendChild(para); }
     t=t.replace(/[\u06e9\u06de]/g,'').replace(/ {2,}/g,' ').trim();
     const v=document.createElement('span'); v.className='v'; v.dataset.s=s; v.dataset.a=a;
     if (bmKeys.has(s+':'+a)) v.classList.add('bm');
@@ -472,7 +474,7 @@ function buildFrag(j){
     if (SAJDA[s+':'+a]){ const sj=document.createElement('span'); sj.className='sjd'; sj.dataset.k=SAJDA[s+':'+a]; sj.textContent='۩'; sj.tabIndex=0; sj.setAttribute('role','button'); sj.setAttribute('aria-label','سجدة '+SAJDA[s+':'+a]); v.appendChild(sj); v.appendChild(document.createTextNode(' ')); }
     const m=document.createElement('span'); m.className='n'; m.textContent='﴿'+ar(a)+'﴾'; v.appendChild(m);
     para.appendChild(v); para.appendChild(document.createTextNode(' '));
-    if (s===1 && a===1){ para.className='para1'; para=document.createElement('div'); frag.appendChild(para); }
+    if (s===1 && a===1){ para.className='para1'; para=document.createElement('div'); para.className='pg'; frag.appendChild(para); }
   }
   for (const el of frag.children) el.dataset.j=j;
   return frag;
@@ -505,7 +507,8 @@ async function render(j, targetSurah, targetAyah){
   scheduleGuide();
   clearTimeout(saveT); saveT=setTimeout(savePlace,350);
   loadingJuz=false;
-  if (j<30) loadJuz(j+1).catch(()=>{});
+  if (j<30) loadJuz(j+1).then(()=>setTimeout(()=>{ // قريب من آخر الجزء: صِل الجزء التالي مباشرة
+    if (my===renderSeq && hi===j && document.documentElement.scrollHeight-window.scrollY-innerHeight<1800) appendJuz(); },300)).catch(()=>{});
 }
 
 // ---- التمرير التلقائي ----
@@ -816,9 +819,7 @@ async function appendJuz(){
 async function prependJuz(){
   if (extBusy||loadingJuz||lo<=1) return; extBusy=true;
   try{ const n=lo-1; await loadJuz(n); if(lo-1!==n) return;
-    const h0=document.documentElement.scrollHeight, y0=window.scrollY;
-    $('text').insertBefore(buildFrag(n),$('text').firstChild); lo=n;
-    window.scrollTo(0,y0+(document.documentElement.scrollHeight-h0)); pos=window.scrollY; scheduleGuide();
+    ancTake(); $('text').insertBefore(buildFrag(n),$('text').firstChild); lo=n; ancBack();
   }catch(e){} finally{ extBusy=false; }
 }
 function syncCurJuz(){
@@ -831,6 +832,8 @@ function trimFar(){
   const box=$('text');
   if (hi-lo>=2 && cur>lo){ // احذف الجزء البعيد من الأعلى
     const els=[...box.children].filter(e=>e.dataset.j==lo); if(!els.length) return;
+    // لا نحذف إلا إذا فصل عنوان سورة (فوق الشاشة) بين المحذوف وما يُقرأ، حتى لا تتحرك الأسطر أمام القارئ
+    if (![...box.querySelectorAll('.surah')].some(h=>+h.dataset.j>lo && h.getBoundingClientRect().bottom<0)) return;
     const h0=document.documentElement.scrollHeight, y0=window.scrollY;
     els.forEach(e=>e.remove()); lo++;
     window.scrollTo(0,Math.max(0,y0-(h0-document.documentElement.scrollHeight))); pos=window.scrollY;
@@ -1002,7 +1005,7 @@ function instImgsShow(on,lang){
 }
 $('instZoom').addEventListener('click',()=>{ $('instZoom').hidden=true; });
 
-$('verNote').textContent='الإصدار ١٫١٥ · ٢٥/١٢/٢٠٢٦ · موقع';
+$('verNote').textContent='الإصدار ١٫١٦ · ٢٥/١٢/٢٠٢٦ · موقع';
 $('instOk').addEventListener('click',()=>{ $('instSheet').hidden=true; if(instAfter){ const f=instAfter; instAfter=null; f(); } });
 $('instSheet').addEventListener('click',e=>{ if(e.target===$('instSheet')){ $('instSheet').hidden=true; instAfter=null; } });
 function showSheet(title,steps,okText,after){
