@@ -265,7 +265,7 @@ body.stand .med>svg.oct{display:none}
   <button id="bNew" class="pri">جلسة جديدة</button>
 </div>
 <p class="k" id="sync" style="text-align:center;margin:12px 0 0;font-size:13px"></p>
-<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.45</p>
+<p class="k ver" style="text-align:center;margin:2px 0 0;font-size:12px;opacity:.75">الإصدار 1.46</p>
 
 <style>
 .sheet{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -451,7 +451,7 @@ body.fullpg .wp:not(.measuring) .pgfoot{margin-top:auto}
   <label class="f">التنبيه عند السجود<select id="sAlert"><option value="flash">وميض فقط</option><option value="sound">صوت فقط</option><option value="both">وميض وصوت</option></select></label>
   <label class="f">أسود صافٍ أثناء الصلاة<select id="sBlk"><option value="0">لا</option><option value="1">نعم</option></select></label>
   <label class="f">مدة تجاهل اللمس بعد السجدة<select id="sGap"><option value="800">0.8 ث</option><option value="1500">1.5 ث</option><option value="2500">2.5 ث</option></select></label>
-  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.45</p>
+  <p class="k ver" style="text-align:center;margin:14px 0 0;font-size:13px">الإصدار 1.46</p>
 </div></div>
 </div>
 
@@ -564,6 +564,7 @@ body.focus .occ{display:none!important}
 .tmore{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
 .tmore summary{font-weight:600;cursor:pointer;min-height:32px}
 .tset{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.adjl{display:flex;flex-direction:column;gap:6px}.adjr{display:flex;align-items:center;gap:10px;background:var(--chip);border-radius:12px;padding:4px 10px;min-height:44px}.adjr span{flex:1}.adjr b{min-width:34px;text-align:center;font-variant-numeric:tabular-nums}.adjr button{width:40px;height:36px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:22px;line-height:1}
 .tset select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:0;border-radius:12px;min-height:44px;padding:0 10px;width:100%}
 </style>
 <div id="pgTim" hidden>
@@ -587,6 +588,9 @@ body.focus .occ{display:none!important}
         <option value="mwl">رابطة العالم الإسلامي</option>
       </select></label>
       <label class="f">احتياط صلاة الفجر<select id="tmIhtSel" style="width:auto"><option value="0">بدون</option><option value="5">٥ دقائق</option><option value="10">١٠ دقائق</option><option value="14">١٤ دقيقة</option><option value="15">١٥ دقيقة</option><option value="20">٢٠ دقيقة</option></select></label>
+      <label class="f">عرض العصر والعشاء منفصلين<input type="checkbox" id="tmAI" style="width:24px;height:24px;accent-color:var(--acc)"></label>
+      <div class="k" style="font-size:14px;margin-top:4px">تعديل المواقيت بالدقائق</div>
+      <div id="tmAdj" class="adjl"></div>
       <label class="f">تعديل التاريخ الهجري<select id="tmHadj" style="width:auto"><option value="-2">−٢ يوم</option><option value="-1">−١ يوم</option><option value="0">بدون</option><option value="1">+١ يوم</option><option value="2">+٢ يوم</option></select></label>
     </div>
   </details>
@@ -758,7 +762,7 @@ function putCfg(){if(col)col.doc('settings').set({ctrs:S.ctrs,hour:S.hour,gap:S.
 function addToLog(n,t=Date.now()){const e={id:'s'+t.toString(36)+Math.random().toString(36).slice(2,6),t,n,c:C().id};S.log.push(e);save();put(e);return e}
 
 // ---- version (single source)
-const VER='1.45';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
+const VER='1.46';document.querySelectorAll('.ver').forEach(e=>e.textContent='الإصدار '+VER);
 
 // ---- counting
 const rk=()=>Math.floor(saj/2);
@@ -1193,14 +1197,16 @@ $('qLive').onclick=async()=>{
 renderQ();renderQb();
 
 // ---- prayer times (PrayTimes-style calculation)
-const PM={kwshia:{f:18,i:14,m:0,mMin:15,mid:'j'},jafari:{f:16,i:14,m:4,mid:'j'},tehran:{f:17.7,i:14,m:4.5,mid:'j'},kuwait:{f:18,i:17.5,m:0},makkah:{f:18.5,iMin:90,m:0},mwl:{f:18,i:17,m:0}};
+const PM={kwshia:{f:18,i:14,m:4,mid:'j'},jafari:{f:16,i:14,m:4,mid:'j'},tehran:{f:17.7,i:14,m:4.5,mid:'j'},kuwait:{f:18,i:17.5,m:0},makkah:{f:18.5,iMin:90,m:0},mwl:{f:18,i:17,m:0}};
 if(S.pmV!==2){S.pm='kwshia';S.pmV=2;if(S.iht==null)S.iht=14;if(S.hAdj==null)S.hAdj=-1}
 if(S.iht==null)S.iht=14; if(S.hAdj==null)S.hAdj=0;
 const dsin=d=>Math.sin(rad(d)),dcos=d=>Math.cos(rad(d)),dtan=d=>Math.tan(rad(d)),darcsin=x=>deg(Math.asin(x)),darccos=x=>deg(Math.acos(x)),darctan2=(y,x)=>deg(Math.atan2(y,x)),darccot=x=>deg(Math.atan(1/x));
 const fixA=a=>{a=a-360*Math.floor(a/360);return a<0?a+360:a}, fixH=a=>{a=a-24*Math.floor(a/24);return a<0?a+24:a};
 function julian(y,m,d){if(m<=2){y-=1;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5}
 function sunPos(jd){const D=jd-2451545,g=fixA(357.529+.98560028*D),q=fixA(280.459+.98564736*D),L=fixA(q+1.915*dsin(g)+.02*dsin(2*g)),e=23.439-.00000036*D,RA=darctan2(dcos(e)*dsin(L),dcos(L))/15;return{decl:darcsin(dsin(e)*dsin(L)),eqt:q/15-fixH(RA)}}
-function prayTimes(date,lat,lng,method){
+// تعديل كل صلاة بالدقائق من الإعدادات
+function prayTimes(date,lat,lng,method){const o=prayTimes0(date,lat,lng,method),a=S.adj||{};for(const k of ['fajr','dhuhr','asr','maghrib','isha'])if(a[k])o[k]=new Date(o[k].getTime()+a[k]*6e4);return o}
+function prayTimes0(date,lat,lng,method){
   const M=PM[method]||PM.jafari, jd0=julian(date.getFullYear(),date.getMonth()+1,date.getDate())-lng/(15*24);
   const mid=t=>fixH(12-sunPos(jd0+t).eqt);
   const sat=(ang,t,ccw)=>{const dc=sunPos(jd0+t).decl,n=mid(t),T=darccos((-dsin(ang)-dsin(dc)*dsin(lat))/(dcos(dc)*dcos(lat)))/15;return n+(ccw?-T:T)};
@@ -1230,7 +1236,7 @@ function renderTimes(){
   const T=prayTimes(now,c[1],c[2],S.pm), T2=prayTimes(new Date(now.getTime()+864e5),c[1],c[2],S.pm);
   const iht=S.iht*6e4, sFajr=new Date(T.fajr.getTime()+iht), sFajr2=new Date(T2.fajr.getTime()+iht);
   try{const hd=new Date(now.getTime()+S.hAdj*864e5);$('tmDate').textContent=now.toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:tz})+' · '+hd.toLocaleDateString('ar-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric',timeZone:tz})}catch(e){}
-  const P=shia?[['fajr','صلاة الفجر',sFajr,sFajr2],['dhuhr','الظهرين',new Date(T.dhuhr.getTime()+12e4)],['maghrib','العشائين',T.maghrib]]
+  const P=shia&&!S.showAI?[['fajr','صلاة الفجر',sFajr,sFajr2],['dhuhr','الظهرين',new Date(T.dhuhr.getTime()+12e4)],['maghrib','العشائين',T.maghrib]]
               :[['fajr','الفجر',sFajr,sFajr2],['dhuhr','الظهر',T.dhuhr],['asr','العصر',T.asr],['maghrib','المغرب',T.maghrib],['isha','العشاء',T.isha]];
   let nx=P.find(x=>x[2]>now), nT; if(nx)nT=nx[2]; else {nx=P[0];nT=P[0][3]}
   $('tmNext').textContent=nx[1]+' · '+fmtPT(nT,tz);
@@ -1241,17 +1247,22 @@ function renderTimes(){
   $('tmIht').textContent=S.iht?`* تم تأخير وقت صلاة الفجر عن الأذان للاحتياط (${S.iht} دقيقة).`:'';
   const G=shia?[['الإمساك / أذان الفجر',T.fajr],['الزوال',T.dhuhr],['الغروب',T.sunset],['الشروق',T.sunrise],['العصر',T.asr],['منتصف الليل',T.midnight]]
               :[['أذان الفجر',T.fajr],['الشروق',T.sunrise],['منتصف الليل',T.midnight]];
+  $('tmAI').checked=!shia||!!S.showAI;$('tmAI').disabled=!shia;renderAdj();
   $('tmGrid').innerHTML=G.map(g=>`<div><span class="k">${g[0]}</span><span class="v">${fmtPT(g[1],tz)}</span></div>`).join('');
 }
 $('tmCity').addEventListener('change',()=>{S.qCity=+$('tmCity').value;save();renderTimes();renderQ()});
 $('tmMethod').addEventListener('change',()=>{S.pm=$('tmMethod').value;save();renderTimes()});
 $('tmIhtSel').addEventListener('change',()=>{S.iht=+$('tmIhtSel').value;save();renderTimes()});
 $('tmHadj').addEventListener('change',()=>{S.hAdj=+$('tmHadj').value;save();renderTimes()});
+$('tmAI').addEventListener('change',()=>{S.showAI=$('tmAI').checked;save();renderTimes();renderHdr()});
+const ADJN=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+function renderAdj(){const a=S.adj||{};$('tmAdj').innerHTML=ADJN.map(([k,n])=>`<div class="adjr"><span>${n}</span><button data-k="${k}" data-d="-1" aria-label="ناقص دقيقة">−</button><b dir="ltr">${(a[k]>0?'+':'')+(a[k]||0)}</b><button data-k="${k}" data-d="1" aria-label="زائد دقيقة">+</button></div>`).join('')}
+$('tmAdj').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=S.adj=S.adj||{},k=b.dataset.k;a[k]=Math.max(-30,Math.min(30,(a[k]||0)+(+b.dataset.d)));if(!a[k])delete a[k];save();renderTimes();renderHdr()});
 setInterval(()=>{if(!$('pgTim').hidden)renderTimes()},1000);
 function renderHdr(){try{
   const c=QC[S.qCity]||QC[0], tz=c[3], now=new Date(), shia=['kwshia','jafari','tehran'].includes(S.pm);
   const T=prayTimes(now,c[1],c[2],S.pm), T2=prayTimes(new Date(now.getTime()+864e5),c[1],c[2],S.pm), iht=S.iht*6e4;
-  const P=shia?[['الفجر',new Date(T.fajr.getTime()+iht),new Date(T2.fajr.getTime()+iht)],['الظهرين',new Date(T.dhuhr.getTime()+12e4)],['العشائين',T.maghrib]]
+  const P=shia&&!S.showAI?[['الفجر',new Date(T.fajr.getTime()+iht),new Date(T2.fajr.getTime()+iht)],['الظهرين',new Date(T.dhuhr.getTime()+12e4)],['العشائين',T.maghrib]]
               :[['الفجر',new Date(T.fajr.getTime()+iht),new Date(T2.fajr.getTime()+iht)],['الظهر',T.dhuhr],['العصر',T.asr],['المغرب',T.maghrib],['العشاء',T.isha]];
   let nx=P.find(x=>x[1]>now), nT; if(nx)nT=nx[1]; else {nx=P[0];nT=P[0][2]}
   const ms=nT-now, h=Math.floor(ms/36e5), m=Math.floor(ms%36e5/6e4);
